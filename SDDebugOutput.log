@@ -23781,3 +23781,39 @@
 2026-11-21 14:27:30.736 % sub initialiseGDIPStartup
 2026-11-21 14:27:30.736 % sub createIconDictionaryCollections
 2026-11-21 14:27:30.737 % sub prepareArraysAndCollections
+2026-11-22 10:30:52.320 *****************************
+2026-11-22 10:30:52.405 % SteamyDock program started.
+2026-11-22 10:30:52.405 *****************************
+2026-11-22 10:30:52.722 % sub setUserHotKey
+2026-11-22 10:30:52.723 % func monitorProperties
+2026-11-22 10:30:52.723 % sub resolveVB6SizeBug
+2026-11-22 10:30:52.724 % sub setLocalConfigurationVars
+2026-11-22 10:30:52.762 % sub initialiseGDIPStartup
+2026-11-22 10:30:52.764 % sub createIconDictionaryCollections
+2026-11-22 10:30:52.764 % sub prepareArraysAndCollections
+2026-11-22 10:30:56.572 % sub createGDIStructures
+2026-11-22 10:30:56.573 % sub showSplashScreen
+2026-11-22 10:30:56.631 % sub createNewGDIPBitmap
+2026-11-22 10:30:56.632 % sub setAutoHide
+2026-11-22 10:30:56.633 % sub setWindowCharacteristics
+2026-11-22 10:30:56.639 % sub setUpProcessTimers
+2026-11-22 11:45:14.582 *****************************
+2026-11-22 11:45:14.928 % SteamyDock program started.
+2026-11-22 11:45:14.929 *****************************
+2026-11-22 11:45:15.197 % sub setUserHotKey
+2026-11-22 11:45:15.198 % func monitorProperties
+2026-11-22 11:45:15.198 % sub resolveVB6SizeBug
+2026-11-22 11:45:15.200 % sub setLocalConfigurationVars
+2026-11-22 11:45:15.242 % sub initialiseGDIPStartup
+2026-11-22 11:45:15.243 % sub createIconDictionaryCollections
+2026-11-22 11:45:15.243 % sub prepareArraysAndCollections
+2026-11-22 11:45:19.601 % sub createGDIStructures
+2026-11-22 11:45:19.603 % sub showSplashScreen
+2026-11-22 11:45:19.668 % sub createNewGDIPBitmap
+2026-11-22 11:45:19.669 % sub setAutoHide
+2026-11-22 11:45:19.669 % sub setWindowCharacteristics
+2026-11-22 11:45:19.681 % sub setUpProcessTimers
+2026-11-22 11:45:20.390 ******************************
+2026-11-22 11:45:20.390 % SteamyDock startup complete.
+2026-11-22 11:45:20.390 ******************************
+2026-11-22 11:45:24.704 Written settings to file - Done. 83 records, last run taking 0 seconds 

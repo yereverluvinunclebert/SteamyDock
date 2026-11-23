@@ -39,13 +39,13 @@ Private Sub IDockRenderer_BeginFrame()
     mIconCount = 0
 
     Debug.Print "----- BEGIN FRAME -----"
-
+    
     ' 1. Obtain the backbuffer.
     ' 2. Create or obtain the GDI+ graphics context.
     ' 3. Clear the backbuffer to transparent.
     
-    'creates a bitmap section in memory that applications can write to directly
-    'Call createNewGDIPBitmap
+    ' creating a bitmap in memory that our VB6/GDIP application writes to directly. Called each animation interval. This is the entire drawing area for everything.
+    Call createNewGDIPBitmap
 
     mFrameActive = True
     
@@ -91,7 +91,7 @@ Private Sub IDockRenderer_EndFrame()
     ' 3. Release temporary resources.
     
     ' calling a public routine within a form is fine, a form is a class
-    'Call dock.updateScreenUsingGDIPBitmap
+    Call dock.updateScreenUsingGDIPBitmap
 
     mFrameActive = False
 

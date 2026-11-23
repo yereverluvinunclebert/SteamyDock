@@ -682,15 +682,18 @@ Attribute VB_Exposed = False
 ' high frequency and draws the whole dock multiple times per second providing the animation effect. The relationship of the timers is found
 ' in an Impress or Powerpoint type document in the documentation folder. There are several timers and they really control the operation of everything.
 '
-' Before those timers start, the program reads all the icon locations from an SQLite databse and loads the icons into memory using a native VB6 collection
+' Before those timers start, the program reads all the icon locations from an SQLite database and loads the icons into memory using a native VB6 collection
 ' object to hold the data. The location of the objects is loosely keyed but the key is secondary as the indexed position is the primary
 ' location. During runtime, the various images are recalled from memory and drawn to the screen using a for...loop. The icons are positioned
 ' side by side, the rightmost position incremented to position from the subsequent icon, basically sequential positioning.
 '
 ' Only the central (n) icons are resized, currently three, according to cursor position, They are extracted from the 'large' collection. The other tiny icons
-' are all extracted from the 'small' collection. This way CPU usage is minimised. Memory usage is also minimal but
+' are all extracted from the 'small' collection. In this way CPU usage is minimised. Memory usage is also minimal but
 ' all the icons must be stored in memory so there is a natural overhead.
 
+' The dock is compatible with different icon types, PNGs, JPGs, BMPs and embedded icons. The latter are extracted from
+' binaries and DLLs using the PrivateExtractEx API and written to a temporary images folder in the user appdata steamydock location.
+'
 ' Menu
 '
 ' The right-click menu sits upon an invisible form as GDI+ does not seem to like a menu on the same form as the GDI+ graphic form.
@@ -782,6 +785,7 @@ Attribute VB_Exposed = False
 '
 ' https://github.com/Kr00l/VBSQLite
 ' The 32bit DLL can be found here: https://github.com/VBForumsCommunity/sqlite3win32/tree/master/Bin
+' It will need to be registered at design time.
 
 ' At the moment the
 
@@ -869,12 +873,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-#If Not WIN64 Then ' compiled using 32bit compiler Then ' VB6 only
 
-    ' API to determine whether the program is running with administrator rights
-    Private Declare Function IsUserAnAdmin Lib "Shell32" Alias "#680" () As Integer
-
-#End If
 
     ' Change the exported name from OleCreatePictureIndirect to Ole_CreatePic for historical purposes
     ' olepro32.dll is an older OLE Automation support DLL associated with the OLE picture functionality replaced by oleaut32.dll in WDL's OleCreatePictureIndirect
@@ -917,20 +916,20 @@ Private iconXOffset As Double
 'Private dynamicSizeModifierPxls As Double
 Private differenceFromLeftMostResizedIconPxls As Double
 Private animateStep As Single
-Private dockDrawingYPositionPxls As Single
+'Private dockDrawingYPositionPxls As Single
 'Private dockTopPxls As Single '.nn
 
-Private lngFont As Long
-Private lngBrush As Long
-Private lngFontFamily As Long
-Private lngCurrentFont As Long
-Private lngFormat As Long
-Private iconHeightPxls As Single
+'Private lngFont As Long
+'Private lngBrush As Long
+'Private lngFontFamily As Long
+'Private lngCurrentFont As Long
+'Private lngFormat As Long
+'Private iconHeightPxls As Single
 'Private iconWidthPxls As Single
-Private iconPosLeftPxls As Single
-Private iconCurrentTopPxls As Long
-Private iconCurrentBottomPxls As Single ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-Private screenHorizontalEdge As Single
+'Private iconPosLeftPxls As Single
+'Private iconCurrentTopPxls As Long
+'Private iconCurrentBottomPxls As Single ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'Private screenHorizontalEdge As Single
 
 
 Private bDrawn As Boolean
@@ -939,12 +938,12 @@ Private savApIMouseY As Long
 
 'general vars
 Private normalDockWidthPxls As Long
-Private expandedDockWidth As Long
+'Private expandedDockWidth As Long
 Private leftIconSize As Long
 Private dockJustEntered As Boolean
 Private rdDefaultYPos As Integer
 'Private saveStartLeftTwps As Long
-Private saveStartLeftPxls As Long ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
+'Private saveStartLeftPxls As Long ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
 
 
 
@@ -979,10 +978,10 @@ Private rDSeparatorImage As String
 Private rDSeparatorTopMargin As Integer
 Private rDSeparatorBottomMargin As Integer
 
-Private xAxisModifier As Integer ' .57 DAEB 19/04/2021 frmMain.frm modifedAmountToSlide renamed to xAxisModifier for clarity's sake
-Private yAxisModifier As Integer '.nn added for future Y axis animation
+'Private xAxisModifier As Integer ' .57 DAEB 19/04/2021 frmMain.frm modifedAmountToSlide renamed to xAxisModifier for clarity's sake
+'Private yAxisModifier As Integer '.nn added for future Y axis animation
 Private autoHideMode As String
-Private autoSlideMode As String
+'Private autoSlideMode As String
 Private dockSlidOut As Boolean
 Private nMinuteExposeTimerCount As Integer
 
@@ -995,9 +994,9 @@ Private dockZorder As String '.nn
 ' .58 DAEB 21/04/2021 frmMain.frm added timer and vars to check to see if the system has just emerged from sleep
 Private strTimeThen As Date
 
-' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
-Private hourglassimage As String
-Private hourglassTimerCount As Integer
+'' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
+'Private hourglassimage As String
+'Private hourglassTimerCount As Integer
 
 ' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
 Private Declare Function GetTickCount Lib "kernel32" () As Long
@@ -1011,7 +1010,7 @@ Private delayRunTimerCount As Integer
 ' We initialise all the above vars during the form_initialise phase
 Private currentDockHeightPxls As Long
 
-Private blankClickEvent As Boolean
+'Private blankClickEvent As Boolean
 Private lastPositionRelativeToDock As Boolean
 
 'Private iconGrowthModifier As Integer
@@ -1304,8 +1303,8 @@ Private Sub Form_Load()
     ' set the sound selection for any mouse click
     Call setSounds
     
-    ' test debug renderer WIP
-    'Call updateDisplayFromIconCollection
+    ' test debug renderer on startup only WIP
+    Call updateDisplayFromIconCollection
     
     ' this form should only be revealed for db maintenance uses.
     'hiddenForm.Show ' keep it hidden, keep it safe...
@@ -3040,8 +3039,6 @@ Private Sub sequentialBubbleAnimation()
     Dim thiskey As String: thiskey = ""
     Dim thiskey2 As String: thiskey2 = ""
     Dim textWidth As Integer: textWidth = 0
-    Dim dockSkinStart As Long: dockSkinStart = 0
-    Dim dockSkinWidth As Long: dockSkinWidth = 0
     Dim leftGrpMember As Integer: leftGrpMember = 0
         
     Dim leftmostResizedIcon As Integer: leftmostResizedIcon = 0
@@ -3054,7 +3051,7 @@ Private Sub sequentialBubbleAnimation()
     ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecessary twip conversion
     iconPosLeftPxls = saveStartLeftPxls
 
-    If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock(dockSkinStart, dockSkinWidth)
+    If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock
         
     Call determineDynamicIconRangeToAnimate(leftmostResizedIcon, rightmostResizedIcon)
     
@@ -3110,7 +3107,6 @@ Private Sub sequentialBubbleAnimation()
                 Call updateDisplayUsingLargeIcon(False, useloop) ' display the larger size icon or the
             End If
         End If
-
 
         'now draw the icon text above the selected icon
         Call drawTextAboveIcon(useloop, textWidth)
@@ -3242,313 +3238,314 @@ End Sub
 'End Sub
 
 
-'---------------------------------------------------------------------------------------
-' Procedure : sizeEachSmallIconToLeft
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
+''---------------------------------------------------------------------------------------
+'' Procedure : sizeEachSmallIconToLeft
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub sizeEachSmallIconToLeft(ByVal useloop As Integer, ByVal leftmostAnimatedIcon As Integer, ByRef showsmall As Boolean)
+'   On Error GoTo sizeEachSmallIconToLeft_Error
 '
-Private Sub sizeEachSmallIconToLeft(ByVal useloop As Integer, ByVal leftmostAnimatedIcon As Integer, ByRef showsmall As Boolean)
-   On Error GoTo sizeEachSmallIconToLeft_Error
-
-        If useloop < leftmostAnimatedIcon Then  'small icons to the left shown in small mode
-            iconHeightPxls = iconSizeSmallPxls
-            iconWidthPxls = iconSizeSmallPxls
-            
-            If dockPosition = vbBottom Then
-                
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
-                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
-                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-                Else
-                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-                    iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-                End If
-            End If
-            
-            If dockPosition = vbtop Then
-                
-                ' NOTE: everything is inverted...
-                
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
-                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
-                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
-                Else
-                    iconCurrentTopPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopPxls
-                End If
-            End If
-
-            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-            showsmall = True
-            expandedDockWidth = expandedDockWidth + iconWidthPxls
-        End If
-
-   On Error GoTo 0
-   Exit Sub
-
-sizeEachSmallIconToLeft_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachSmallIconToLeft of Form dock"
-End Sub
-
-'---------------------------------------------------------------------------------------
-' Procedure : sizeEachResizedIconToLeft
-' Author    : beededea
-' Date      : 23/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
+'        If useloop < leftmostAnimatedIcon Then  'small icons to the left shown in small mode
+'            iconHeightPxls = iconSizeSmallPxls
+'            iconWidthPxls = iconSizeSmallPxls
 '
-Private Sub sizeEachResizedIconToLeft(ByVal useloop As Integer, ByVal leftmostResizedIcon As Integer, ByRef showsmall As Boolean)
-
-    Dim useloop2 As Integer: useloop2 = 0
-'    Dim resizeProportion As Double: resizeProportion = 0
-
-    Dim a As Long
-    On Error GoTo sizeEachResizedIconToLeft_Error
-
-    If iconHeightPxls > 18 Then
-        a = iconHeightPxls
-    End If
-
-    ' the group of icons to the left of the main icon, resized dynamically
-    If useloop < IconIndex And useloop >= leftmostResizedIcon Then
-       For useloop2 = leftmostResizedIcon To (IconIndex - 1)
-
-            iconHeightPxls = iconSizeLargePxls - (dynamicSizeModifierPxls) '* resizeProportion) 'dynamicSizeModifierPxls is the difference from the midpoint of the current icon in the x axis
-              
-            If dockPosition = vbBottom Then
-               If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) + xAxisModifier '.nn
-               ElseIf autoSlideMode = "slidein" Then
-                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) - xAxisModifier '.nn
-               Else
-                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) '.nn
-               End If
-            End If
-             
-            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
-                Else
-                    iconCurrentTopPxls = dockDrawingYPositionPxls
-                End If
-            End If
-            
-            'debug location no.2
-            'DrawTheText "Debug Watch 2 ", dockDrawingYPositionPxls, 50, 300, rDFontName, Val(Abs(rDFontSize))
-'            If IsUserAnAdmin() = 1 Then
-'                DrawTheText "Administrator Mode ", dockDrawingYPositionPxls, leftMostIconXPositionPxls - 100, 300, rDFontName, Val(Abs(rDFontSize))
+'            If dockPosition = vbBottom Then
+'
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                Else
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                End If
 '            End If
-            
-            If iconHeightPxls < iconSizeSmallPxls Then
-                iconHeightPxls = iconSizeSmallPxls
-                iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-            End If
-            iconWidthPxls = iconHeightPxls
-            
-             'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeLargePxls - dynamicSizeModifierPxls)
-            
-             expandedDockWidth = expandedDockWidth + iconWidthPxls
-             showsmall = False
-
-        Next useloop2
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-sizeEachResizedIconToLeft_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachResizedIconToLeft of Form dock"
-End Sub
-
-
-'---------------------------------------------------------------------------------------
-' Procedure : sizeFullSizeIcon
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   : the main fullsize icon
-'---------------------------------------------------------------------------------------
 '
-Private Sub sizeFullSizeIcon(ByVal useloop As Integer, ByRef showsmall As Boolean)
-                     
-   On Error GoTo sizeFullSizeIcon_Error
+'            If dockPosition = vbtop Then
+'
+'                ' NOTE: everything is inverted...
+'
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
+'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                Else
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopPxls
+'                End If
+'            End If
+'
+'            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'            showsmall = True
+'            expandedDockWidth = expandedDockWidth + iconWidthPxls
+'        End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'sizeEachSmallIconToLeft_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachSmallIconToLeft of Form dock"
+'End Sub
 
-        If useloop = IconIndex Then
+''---------------------------------------------------------------------------------------
+'' Procedure : sizeEachResizedIconToLeft
+'' Author    : beededea
+'' Date      : 23/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub sizeEachResizedIconToLeft(ByVal useloop As Integer, ByVal leftmostResizedIcon As Integer, ByRef showsmall As Boolean)
+'
+'    Dim useloop2 As Integer: useloop2 = 0
+''    Dim resizeProportion As Double: resizeProportion = 0
+'
+'    Dim a As Long
+'    On Error GoTo sizeEachResizedIconToLeft_Error
+'
+'    If iconHeightPxls > 18 Then
+'        a = iconHeightPxls
+'    End If
+'
+'    ' the group of icons to the left of the main icon, resized dynamically
+'    If useloop < IconIndex And useloop >= leftmostResizedIcon Then
+'       For useloop2 = leftmostResizedIcon To (IconIndex - 1)
+'
+'            iconHeightPxls = iconSizeLargePxls - (dynamicSizeModifierPxls) '* resizeProportion) 'dynamicSizeModifierPxls is the difference from the midpoint of the current icon in the x axis
+'
+'            If dockPosition = vbBottom Then
+'               If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) + xAxisModifier '.nn
+'               ElseIf autoSlideMode = "slidein" Then
+'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) - xAxisModifier '.nn
+'               Else
+'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) '.nn
+'               End If
+'            End If
+'
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                Else
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                End If
+'            End If
+'
+'            'debug location no.2
+'            'DrawTheText "Debug Watch 2 ", dockDrawingYPositionPxls, 50, 300, rDFontName, Val(Abs(rDFontSize))
+''            If IsUserAnAdmin() = 1 Then
+''                DrawTheText "Administrator Mode ", dockDrawingYPositionPxls, leftMostIconXPositionPxls - 100, 300, rDFontName, Val(Abs(rDFontSize))
+''            End If
+'
+'            If iconHeightPxls < iconSizeSmallPxls Then
+'                iconHeightPxls = iconSizeSmallPxls
+'                iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'            End If
+'            iconWidthPxls = iconHeightPxls
+'
+'             'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeLargePxls - dynamicSizeModifierPxls)
+'
+'             expandedDockWidth = expandedDockWidth + iconWidthPxls
+'             showsmall = False
+'
+'        Next useloop2
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'sizeEachResizedIconToLeft_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachResizedIconToLeft of Form dock"
+'End Sub
 
-            iconHeightPxls = iconSizeLargePxls
-            iconWidthPxls = iconSizeLargePxls
-            
-            If dockPosition = vbBottom Then
-                
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = dockDrawingYPositionPxls + xAxisModifier
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
-                Else
-                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-                    iconCurrentTopPxls = dockDrawingYPositionPxls
-                End If
-                
-                If selectedIconIndex = IconIndex Then
-                    iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
-                End If
-            End If
-            
-            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
-                
-                ' the slidein/out
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
-                Else
-                    iconCurrentTopPxls = dockDrawingYPositionPxls
-                End If
-                
-                If selectedIconIndex = IconIndex Then iconCurrentTopPxls = dockDrawingYPositionPxls + bounceHeight
-            End If
 
-            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeLargePxls
-'            If useloop = 0 Then
-                showsmall = False
-'            Else
+''---------------------------------------------------------------------------------------
+'' Procedure : sizeFullSizeIcon
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   : the main fullsize icon
+''---------------------------------------------------------------------------------------
+''
+'Private Sub sizeFullSizeIcon(ByVal useloop As Integer, ByRef showsmall As Boolean)
+'
+'   On Error GoTo sizeFullSizeIcon_Error
+'
+'        If useloop = IconIndex Then
+'
+'            iconHeightPxls = iconSizeLargePxls
+'            iconWidthPxls = iconSizeLargePxls
+'
+'            If dockPosition = vbBottom Then
+'
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls + xAxisModifier
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
+'                Else
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                End If
+'
+'                If selectedIconIndex = IconIndex Then
+'                    iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
+'                End If
+'            End If
+'
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'
+'                ' the slidein/out
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                Else
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                End If
+'
+'                If selectedIconIndex = IconIndex Then iconCurrentTopPxls = dockDrawingYPositionPxls + bounceHeight
+'            End If
+'
+'            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeLargePxls
+''            If useloop = 0 Then
 '                showsmall = False
+''            Else
+''                showsmall = False
+''            End If
+'
+'            ' pass the values to the icon properties
+'            'sIcon.IconIndex = useloop
+''            sIcon.Height = iconSizeLargePxls
+''            sIcon.Width = iconSizeLargePxls
+''            sIcon.Y = iconCurrentTopPxls
+'
+'            expandedDockWidth = expandedDockWidth + (iconWidthPxls)
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'sizeFullSizeIcon_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeFullSizeIcon of Form dock"
+'End Sub
+
+''---------------------------------------------------------------------------------------
+'' Procedure : sizeEachResizedIconToRight
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub sizeEachResizedIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
+'   On Error GoTo sizeEachResizedIconToRight_Error
+'
+'    If useloop > IconIndex And useloop <= rightmostResizedIcon Then
+'
+'
+'        iconHeightPxls = iconSizeSmallPxls + dynamicSizeModifierPxls
+'        iconWidthPxls = iconSizeSmallPxls + dynamicSizeModifierPxls
+'
+'        If dockPosition = vbBottom Then
+'
+'            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) + xAxisModifier
+'            ElseIf autoSlideMode = "slidein" Then
+'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) - xAxisModifier
+'            Else
+'                ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
+'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls))
 '            End If
-            
-            ' pass the values to the icon properties
-            'sIcon.IconIndex = useloop
-'            sIcon.Height = iconSizeLargePxls
-'            sIcon.Width = iconSizeLargePxls
-'            sIcon.Y = iconCurrentTopPxls
-
-            expandedDockWidth = expandedDockWidth + (iconWidthPxls)
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-sizeFullSizeIcon_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeFullSizeIcon of Form dock"
-End Sub
-'---------------------------------------------------------------------------------------
-' Procedure : sizeEachResizedIconToRight
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
+'            'If selectedIconIndex = iconIndex + 1 Then iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
+'        End If
 '
-Private Sub sizeEachResizedIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
-   On Error GoTo sizeEachResizedIconToRight_Error
-
-    If useloop > IconIndex And useloop <= rightmostResizedIcon Then
-
-    
-        iconHeightPxls = iconSizeSmallPxls + dynamicSizeModifierPxls
-        iconWidthPxls = iconSizeSmallPxls + dynamicSizeModifierPxls
-    
-        If dockPosition = vbBottom Then
-            
-            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) + xAxisModifier
-            ElseIf autoSlideMode = "slidein" Then
-                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) - xAxisModifier
-            Else
-                ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls))
-            End If
-            'If selectedIconIndex = iconIndex + 1 Then iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
-        End If
-        
-        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
-            
-            '.nn added the slidein/out
-            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
-            ElseIf autoSlideMode = "slidein" Then
-                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
-            Else
-                iconCurrentTopPxls = dockDrawingYPositionPxls
-            End If
-        End If
-        
-        
-        'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)
-        expandedDockWidth = expandedDockWidth + iconWidthPxls
-        showsmall = False
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-sizeEachResizedIconToRight_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachResizedIconToRight of Form dock"
-End Sub
-
-'---------------------------------------------------------------------------------------
-' Procedure : sizeEachSmallIconToRight
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
+'        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
 '
-Private Sub sizeEachSmallIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
-            
-   On Error GoTo sizeEachSmallIconToRight_Error
+'            '.nn added the slidein/out
+'            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'            ElseIf autoSlideMode = "slidein" Then
+'                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'            Else
+'                iconCurrentTopPxls = dockDrawingYPositionPxls
+'            End If
+'        End If
+'
+'
+'        'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)
+'        expandedDockWidth = expandedDockWidth + iconWidthPxls
+'        showsmall = False
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'sizeEachResizedIconToRight_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachResizedIconToRight of Form dock"
+'End Sub
 
-        If useloop > rightmostResizedIcon Then 'small icons to the right
-
-            iconHeightPxls = iconSizeSmallPxls
-            iconWidthPxls = iconSizeSmallPxls
-
-            If dockPosition = vbBottom Then
-                
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
-                Else
-                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
-                End If
-            End If
-            
-            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
-                
-                '.nn added the slidein/out
-                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
-                ElseIf autoSlideMode = "slidein" Then
-                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
-                Else
-                    iconCurrentTopPxls = dockDrawingYPositionPxls
-                End If
-            End If
-
-            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-            expandedDockWidth = expandedDockWidth + iconWidthPxls
-            showsmall = True
-        End If
-
-   On Error GoTo 0
-   Exit Sub
-
-sizeEachSmallIconToRight_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachSmallIconToRight of Form dock"
-End Sub
+''---------------------------------------------------------------------------------------
+'' Procedure : sizeEachSmallIconToRight
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub sizeEachSmallIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
+'
+'   On Error GoTo sizeEachSmallIconToRight_Error
+'
+'        If useloop > rightmostResizedIcon Then 'small icons to the right
+'
+'            iconHeightPxls = iconSizeSmallPxls
+'            iconWidthPxls = iconSizeSmallPxls
+'
+'            If dockPosition = vbBottom Then
+'
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'                Else
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
+'                End If
+'            End If
+'
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'
+'                '.nn added the slidein/out
+'                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                ElseIf autoSlideMode = "slidein" Then
+'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                Else
+'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                End If
+'            End If
+'
+'            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'            expandedDockWidth = expandedDockWidth + iconWidthPxls
+'            showsmall = True
+'        End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'sizeEachSmallIconToRight_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachSmallIconToRight of Form dock"
+'End Sub
 
 '
 '---------------------------------------------------------------------------------------
@@ -3611,190 +3608,190 @@ showThisSmallIcon_Error:
 End Sub
 
 
-
 '
-'---------------------------------------------------------------------------------------
-' Procedure : updateDisplayUsingSmallIcon
-' Author    : beededea
-' Date      : 27/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
+''
+''---------------------------------------------------------------------------------------
+'' Procedure : updateDisplayUsingSmallIcon
+'' Author    : beededea
+'' Date      : 27/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub updateDisplayUsingSmallIcon(ByVal useloop As Integer)
+'    Dim thiskey As String: thiskey = ""
+'    Dim thisDisabled As String: thisDisabled = ""
+'    ' Dim stringKeyValue As String
 '
-Private Sub updateDisplayUsingSmallIcon(ByVal useloop As Integer)
-    Dim thiskey As String: thiskey = ""
-    Dim thisDisabled As String: thisDisabled = ""
-    ' Dim stringKeyValue As String
-    
-    On Error GoTo updateDisplayUsingSmallIcon_Error
-    
-    ' stringKeyValue =  CStr(useloop)
-    
-    ' check the recently disabled flag and display the transparent version instead
+'    On Error GoTo updateDisplayUsingSmallIcon_Error
+'
+'    ' stringKeyValue =  CStr(useloop)
+'
+'    ' check the recently disabled flag and display the transparent version instead
+''    If sDockIcons(useloop).Disabled = 1 Then
+''        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeSmallPxls))
+''    Else
+''        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeSmallPxls))
+''    End If
+'
+'    ' next line is a temporary bug fix to issue where the scripting dictionary allows for a useloop value of 0 resulting in a malformed key but Cristian Buse'
+'    ' dictionary replacement does not allow it as it based upon arrays. I don't want to alter the calling code  as that had unforessen effects
+'    ' so, for the moment a workaround.
+'
+'    If useloop = 0 Then Exit Sub
+'
+'    ' check the recently disabled flag and display the transparent version instead
 '    If sDockIcons(useloop).Disabled = 1 Then
-'        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeSmallPxls))
+'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 0, useloop
 '    Else
-'        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeSmallPxls))
+'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 2, useloop
 '    End If
-    
-    ' next line is a temporary bug fix to issue where the scripting dictionary allows for a useloop value of 0 resulting in a malformed key but Cristian Buse'
-    ' dictionary replacement does not allow it as it based upon arrays. I don't want to alter the calling code  as that had unforessen effects
-    ' so, for the moment a workaround.
-    
-    If useloop = 0 Then Exit Sub
-    
-    ' check the recently disabled flag and display the transparent version instead
-    If sDockIcons(useloop).Disabled = 1 Then
-        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 0, useloop
-    Else
-        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 2, useloop
-    End If
-    
-    'show cogs above running processes
-    If rDShowRunning = "1" Then
-        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
-            thiskey = "tinycircleResizedImg128"
-            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
-         End If
-    End If
-    ' target command validity test flag places a red X on the icon
-    If sDockIcons(useloop).TargetExists = "1" Then
-        thiskey = "redxResizedImg64"
-        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-updateDisplayUsingSmallIcon_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateDisplayUsingSmallIcon of Form dock"
-End Sub
-
-'---------------------------------------------------------------------------------------
-' Procedure : updateDisplayUsingLargeIcon
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
 '
-Private Sub updateDisplayUsingLargeIcon(ByVal displayUnderlyingBlank As Boolean, ByVal useloop As Integer, Optional ByVal thisIconXOffset As Integer)
-    Dim thiskey As String: thiskey = ""
-    ' Dim stringKeyValue As String
-    
-   On Error GoTo updateDisplayUsingLargeIcon_Error
-   
-   If useloop = 0 Then Exit Sub
-   
-    ' stringKeyValue =  CStr(useloop)
+'    'show cogs above running processes
+'    If rDShowRunning = "1" Then
+'        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
+'            thiskey = "tinycircleResizedImg128"
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
+'         End If
+'    End If
+'    ' target command validity test flag places a red X on the icon
+'    If sDockIcons(useloop).TargetExists = "1" Then
+'        thiskey = "redxResizedImg64"
+'        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'updateDisplayUsingSmallIcon_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateDisplayUsingSmallIcon of Form dock"
+'End Sub
 
-    If thisIconXOffset <> 0 Then
-        'sDockIcons(useloop).X = sDockIcons(useloop).X - (thisIconXOffset / 5) ' new positioning code
-        'sDockIcons(useloop).X = iconPosLeftPxls - (thisIconXOffset / 5) ' interim
-        ' old
-        iconPosLeftPxls = iconPosLeftPxls - (thisIconXOffset / 5)
-    
-    End If
-    
-    '   check the recently disabled flag and display the transparent version instead
-'    If sDockIcons(useloop).Disabled = 1 Then
-'        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeLargePxls))
+''---------------------------------------------------------------------------------------
+'' Procedure : updateDisplayUsingLargeIcon
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub updateDisplayUsingLargeIcon(ByVal displayUnderlyingBlank As Boolean, ByVal useloop As Integer, Optional ByVal thisIconXOffset As Integer)
+'    Dim thiskey As String: thiskey = ""
+'    ' Dim stringKeyValue As String
+'
+'   On Error GoTo updateDisplayUsingLargeIcon_Error
+'
+'   If useloop = 0 Then Exit Sub
+'
+'    ' stringKeyValue =  CStr(useloop)
+'
+'    If thisIconXOffset <> 0 Then
+'        'sDockIcons(useloop).X = sDockIcons(useloop).X - (thisIconXOffset / 5) ' new positioning code
+'        'sDockIcons(useloop).X = iconPosLeftPxls - (thisIconXOffset / 5) ' interim
+'        ' old
+'        iconPosLeftPxls = iconPosLeftPxls - (thisIconXOffset / 5)
+'
+'    End If
+'
+'    '   check the recently disabled flag and display the transparent version instead
+''    If sDockIcons(useloop).Disabled = 1 Then
+''        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeLargePxls))
+''    Else
+''        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeLargePxls))
+''    End If
+'
+'    ' add a 1% opaque background to the expanded image to catch click-throughs, blankresizedImg128 is the key name
+'    'If displayUnderlyingBlank = True Then
+'
+'    updateDisplayFromIconClass "blankresizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconWidthPxls), 4
+'
+'    ' Added a faded red background when dragged .56 DAEB 19/04/2021 frmMain.frm Added a faded red background to the current image when the drag and drop is in operation.
+'    If dragToDockOperating = True And useloop = IconIndex Then
+'        updateDisplayFromIconClass "redresizedImg256", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
+'    End If
+'
+'    ' show the icon image itself or a brief glimpse of the low res smaller version on a click event
+'    If selectedIconIndex = useloop And blankClickEvent = True Then
+'        updateDisplayFromIconClass "busycogResizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
 '    Else
-'        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeLargePxls))
+'        ' check the recently disabled flag and display the transparent version instead
+'        If sDockIcons(useloop).Disabled = 1 Then
+'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 1, useloop
+'        Else
+'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 3, useloop
+'        End If
 '    End If
-        
-    ' add a 1% opaque background to the expanded image to catch click-throughs, blankresizedImg128 is the key name
-    'If displayUnderlyingBlank = True Then
-    
-    updateDisplayFromIconClass "blankresizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconWidthPxls), 4
-
-    ' Added a faded red background when dragged .56 DAEB 19/04/2021 frmMain.frm Added a faded red background to the current image when the drag and drop is in operation.
-    If dragToDockOperating = True And useloop = IconIndex Then
-        updateDisplayFromIconClass "redresizedImg256", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
-    End If
-    
-    ' show the icon image itself or a brief glimpse of the low res smaller version on a click event
-    If selectedIconIndex = useloop And blankClickEvent = True Then
-        updateDisplayFromIconClass "busycogResizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
-    Else
-        ' check the recently disabled flag and display the transparent version instead
-        If sDockIcons(useloop).Disabled = 1 Then
-            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 1, useloop
-        Else
-            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 3, useloop
-        End If
-    End If
-                         
-    ' a small rotating hourglass for 'running' actions ' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
-    If dragToDockOperating = True And useloop = IconIndex Then
-        If hourglassimage = vbNullString Then hourglassimage = "hourglass1resizedImg128"
-        updateDisplayFromIconClass hourglassimage, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
-    End If
-    
-    ' add the small white cog to indicate a running process
-    If rDShowRunning = "1" Then
-        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
-            If dockPosition = vbBottom Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls), (iconHeightPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-            If dockPosition = vbtop Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 2)), (iconWidthPxls), (iconHeightPxls), 4
-        End If
-    End If
-    
-    ' add a red X for invalid command ' .87 DAEB 08/12/2022 frmMain.frm Target command validity flag places a red X on the icon
-    If sDockIcons(useloop).TargetExists = "1" Then ' redxResizedImg64
-            If dockPosition = vbBottom Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-            If dockPosition = vbtop Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-updateDisplayUsingLargeIcon_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateDisplayUsingLargeIcon of Form dock"
-End Sub
-
-'---------------------------------------------------------------------------------------
-' Procedure : drawTextAboveIcon
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
 '
-Private Sub drawTextAboveIcon(ByVal useloop As Integer, ByVal textWidth As Integer)
-        
-   ' Dim stringKeyValue As String
-   
-   On Error GoTo drawTextAboveIcon_Error
+'    ' a small rotating hourglass for 'running' actions ' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
+'    If dragToDockOperating = True And useloop = IconIndex Then
+'        If hourglassimage = vbNullString Then hourglassimage = "hourglass1resizedImg128"
+'        updateDisplayFromIconClass hourglassimage, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
+'    End If
+'
+'    ' add the small white cog to indicate a running process
+'    If rDShowRunning = "1" Then
+'        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls), (iconHeightPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 2)), (iconWidthPxls), (iconHeightPxls), 4
+'        End If
+'    End If
+'
+'    ' add a red X for invalid command ' .87 DAEB 08/12/2022 frmMain.frm Target command validity flag places a red X on the icon
+'    If sDockIcons(useloop).TargetExists = "1" Then ' redxResizedImg64
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'updateDisplayUsingLargeIcon_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateDisplayUsingLargeIcon of Form dock"
+'End Sub
 
-        If useloop = IconIndex Then ' this section is located here to ensure the text is above the icon image
-            'now draw the icon text above the selected icon
-            If rDHideLabels = "0" Then
-                ' stringKeyValue =  CStr(IconIndex)
-                If Not sDockIcons(useloop).Title = "Separator" Then
-                    textWidth = iconSizeLargePxls
-                    If dockPosition = vbtop Then
-                        DrawTheText sDockIcons(useloop).Title, iconCurrentTopPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
-                    ElseIf dockPosition = vbBottom Then
-                        ' puts the text 10% +10 px above the icon
-                        DrawTheText sDockIcons(useloop).Title, dockDrawingYPositionPxls - ((iconSizeLargePxls / 10) + 40), iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
-                        'DrawTheText sTitleArray(iconIndex), (screenHorizontalEdge - ((iconSizeLargePxls / 10) + 40)) - iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
-                        'DrawTheText textToDisplay, (screenHorizontalEdge - ((iconSizeLargePxls / 10) + 40)) - iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
-                    End If
-                End If
-            End If
-        End If
-
-
-
-   On Error GoTo 0
-   Exit Sub
-
-drawTextAboveIcon_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure drawTextAboveIcon of Form dock"
-
-End Sub
+''---------------------------------------------------------------------------------------
+'' Procedure : drawTextAboveIcon
+'' Author    : beededea
+'' Date      : 19/07/2025
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Private Sub drawTextAboveIcon(ByVal useloop As Integer, ByVal textWidth As Integer)
+'
+'   ' Dim stringKeyValue As String
+'
+'   On Error GoTo drawTextAboveIcon_Error
+'
+'        If useloop = IconIndex Then ' this section is located here to ensure the text is above the icon image
+'            'now draw the icon text above the selected icon
+'            If rDHideLabels = "0" Then
+'                ' stringKeyValue =  CStr(IconIndex)
+'                If Not sDockIcons(useloop).Title = "Separator" Then
+'                    textWidth = iconSizeLargePxls
+'                    If dockPosition = vbtop Then
+'                        DrawTheText sDockIcons(useloop).Title, iconCurrentTopPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+'                    ElseIf dockPosition = vbBottom Then
+'                        ' puts the text 10% +10 px above the icon
+'                        DrawTheText sDockIcons(useloop).Title, dockDrawingYPositionPxls - ((iconSizeLargePxls / 10) + 40), iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+'                        'DrawTheText sTitleArray(iconIndex), (screenHorizontalEdge - ((iconSizeLargePxls / 10) + 40)) - iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+'                        'DrawTheText textToDisplay, (screenHorizontalEdge - ((iconSizeLargePxls / 10) + 40)) - iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+'                    End If
+'                End If
+'            End If
+'        End If
+'
+'
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'drawTextAboveIcon_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure drawTextAboveIcon of Form dock"
+'
+'End Sub
 
 '---------------------------------------------------------------------------------------
 ' Procedure : drawDockByCursorEntryPosition
@@ -3833,7 +3830,7 @@ Private Sub drawDockByCursorEntryPosition()
     
     ' rightMostIconPositionPxls =
     
-    If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock(dockSkinStart, dockSkinWidth)
+    If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock
     
     Call determineDynamicIconRangeToAnimate(leftmostResizedIcon, rightmostResizedIcon)
 
@@ -4644,131 +4641,131 @@ shellCommand_Error:
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure shellCommand of Form dock"
 End Sub
 
-'---------------------------------------------------------------------------------------
-' Procedure : DrawTheText
-' Author    : beededea
-' Date      : 07/04/2020
-' Purpose   : draws any text onto the device with the characteristics required
-'---------------------------------------------------------------------------------------
+''---------------------------------------------------------------------------------------
+'' Procedure : DrawTheText
+'' Author    : beededea
+'' Date      : 07/04/2020
+'' Purpose   : draws any text onto the device with the characteristics required
+''---------------------------------------------------------------------------------------
+''
+'Private Sub DrawTheText(ByVal strText As String, ByVal YTop As Single, ByVal XLeft As Single, ByVal textWidth As Integer, Optional ByVal strFont As String = "Tahoma", Optional ByVal bytFontSize As Byte, Optional ByVal bytBorderSize As Byte = 1)
+'    Dim borderRGBColour As Long: borderRGBColour = 0
+'    Dim borderARGBColour As Long: borderARGBColour = 0
+'    Dim borderOpacity As Integer: borderOpacity = 0
+'    Dim strFontRGBColour As String: strFontRGBColour = vbNullString
+'    Dim strBorderRGBColour As String: strBorderRGBColour = vbNullString
+'    Dim strShadowRGBColour As String: strShadowRGBColour = vbNullString
+'    Dim fontRGBColour As Long: fontRGBColour = 0
+'    Dim fontARGBColour As Long: fontARGBColour = 0
+'    Dim shadowRGBColour As Long: shadowRGBColour = 0
+'    Dim shadowARGBColour As Long: shadowARGBColour = 0
+'    Dim shadowOpacity As Integer: shadowOpacity = 0
+'    Dim fontOpacity As Integer: fontOpacity = 0
+'    Dim rctTextBottom As Integer: rctTextBottom = 0
 '
-Private Sub DrawTheText(ByVal strText As String, ByVal YTop As Single, ByVal XLeft As Single, ByVal textWidth As Integer, Optional ByVal strFont As String = "Tahoma", Optional ByVal bytFontSize As Byte, Optional ByVal bytBorderSize As Byte = 1)
-    Dim borderRGBColour As Long: borderRGBColour = 0
-    Dim borderARGBColour As Long: borderARGBColour = 0
-    Dim borderOpacity As Integer: borderOpacity = 0
-    Dim strFontRGBColour As String: strFontRGBColour = vbNullString
-    Dim strBorderRGBColour As String: strBorderRGBColour = vbNullString
-    Dim strShadowRGBColour As String: strShadowRGBColour = vbNullString
-    Dim fontRGBColour As Long: fontRGBColour = 0
-    Dim fontARGBColour As Long: fontARGBColour = 0
-    Dim shadowRGBColour As Long: shadowRGBColour = 0
-    Dim shadowARGBColour As Long: shadowARGBColour = 0
-    Dim shadowOpacity As Integer: shadowOpacity = 0
-    Dim fontOpacity As Integer: fontOpacity = 0
-    Dim rctTextBottom As Integer: rctTextBottom = 0
-    
-    On Error GoTo DrawTheText_Error
-    
-    rctTextBottom = 64
-        
-    Call GdipCreateFromHDC(dcMemory, lngFont)
-    Call GdipCreateFontFamilyFromName(StrConv(strFont, vbUnicode), 0, lngFontFamily)
-    
-    ' if the font has bold then we can handle that here
-    Call GdipCreateFont(lngFontFamily, bytFontSize, FontStyleRegular, UnitPoint, lngCurrentFont)
-    
-    Call GdipCreateStringFormat(0, 0, lngFormat)
-    Call GdipSetStringFormatAlign(lngFormat, StringAlignmentCenter)
-    Call GdipSetStringFormatLineAlign(lngFormat, StringAlignmentNear)
-    
-     
-    'do the shadow first
-    ' convert decimal colour to ARGB (opacity then RGB)
-    shadowRGBColour = rDFontShadowColor
-    shadowOpacity = 255 * Val(rDFontShadowOpacity) / 100
-    shadowARGBColour = Color_RGBtoARGB(shadowRGBColour, shadowOpacity) 'shadowOpacity)
-
-    Call GdipCreateSolidFill(shadowARGBColour, lngBrush)
-    rctText.Left = XLeft + 3
-    rctText.Top = YTop + 3
-    rctText.Right = textWidth ' Me.ScaleWidth
-    rctText.Bottom = rctTextBottom
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-
-
-    ' Draw the border around the text
-
-    ' set the colour for all the borders
-    ' convert decimal colour to ARGB (opacity then RGB)
-    borderRGBColour = rDFontOutlineColor ' an RGB long required by GDI conversion tools
-    borderOpacity = 255 * Val(rDFontOutlineOpacity) / 100
-    borderARGBColour = Color_RGBtoARGB(borderRGBColour, borderOpacity) ' borderOpacity)
-
-    Call GdipCreateSolidFill(borderARGBColour, lngBrush)  ' This API requires ARGB format
-
-    ' border to the left
-    rctText.Left = XLeft - bytBorderSize
-    rctText.Top = YTop
-    rctText.Right = textWidth
-    rctText.Bottom = rctTextBottom
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-
-    ' border to the right
-    rctText.Left = XLeft + bytBorderSize
-    rctText.Top = YTop
-    rctText.Right = textWidth
-    rctText.Bottom = rctTextBottom
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-
-    ' border to the top
-    rctText.Left = XLeft
-    rctText.Top = YTop - bytBorderSize
-    rctText.Right = textWidth
-    rctText.Bottom = rctTextBottom
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-
-    ' border to the bottom
-    rctText.Left = XLeft
-    rctText.Top = YTop + bytBorderSize
-    rctText.Right = textWidth
-    rctText.Bottom = rctTextBottom
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-    
-
-
-
-    ' Now draw the text
-    
-    ' set the colour for the text itself
-    ' convert RD decimal colour to ARGB (opacity followed by RGB)
-                    
-    fontRGBColour = rDFontColor ' an RGB long required by GDI conversion tools
-    fontOpacity = 255 * Val(sDFontOpacity) / 100
-    fontARGBColour = Color_RGBtoARGB(fontRGBColour, fontOpacity) ' wants a RGB long and gives a long.
-        
-    Call GdipCreateSolidFill(fontARGBColour, lngBrush)
-    
-    rctText.Left = XLeft
-    rctText.Top = YTop
-    rctText.Right = textWidth
-    rctText.Bottom = rctTextBottom
-    
-    'legend =      graphic bitmap, StringToDraw, lengthOfTheStringToDraw, chosenFont, layoutRectangle, StringFormat As Long, brush As Long
-    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
-    
-    Call GdipDeleteStringFormat(lngFormat)
-    Call GdipDeleteFont(lngCurrentFont)
-    Call GdipDeleteFontFamily(lngFontFamily)
-    Call GdipDeleteBrush(lngBrush)
-    Call GdipDeleteGraphics(lngFont)
-
-   On Error GoTo 0
-   Exit Sub
-
-DrawTheText_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure DrawTheText of Form dock"
-
-End Sub
+'    On Error GoTo DrawTheText_Error
+'
+'    rctTextBottom = 64
+'
+'    Call GdipCreateFromHDC(dcMemory, lngFont)
+'    Call GdipCreateFontFamilyFromName(StrConv(strFont, vbUnicode), 0, lngFontFamily)
+'
+'    ' if the font has bold then we can handle that here
+'    Call GdipCreateFont(lngFontFamily, bytFontSize, FontStyleRegular, UnitPoint, lngCurrentFont)
+'
+'    Call GdipCreateStringFormat(0, 0, lngFormat)
+'    Call GdipSetStringFormatAlign(lngFormat, StringAlignmentCenter)
+'    Call GdipSetStringFormatLineAlign(lngFormat, StringAlignmentNear)
+'
+'
+'    'do the shadow first
+'    ' convert decimal colour to ARGB (opacity then RGB)
+'    shadowRGBColour = rDFontShadowColor
+'    shadowOpacity = 255 * Val(rDFontShadowOpacity) / 100
+'    shadowARGBColour = Color_RGBtoARGB(shadowRGBColour, shadowOpacity) 'shadowOpacity)
+'
+'    Call GdipCreateSolidFill(shadowARGBColour, lngBrush)
+'    rctText.Left = XLeft + 3
+'    rctText.Top = YTop + 3
+'    rctText.Right = textWidth ' Me.ScaleWidth
+'    rctText.Bottom = rctTextBottom
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'
+'    ' Draw the border around the text
+'
+'    ' set the colour for all the borders
+'    ' convert decimal colour to ARGB (opacity then RGB)
+'    borderRGBColour = rDFontOutlineColor ' an RGB long required by GDI conversion tools
+'    borderOpacity = 255 * Val(rDFontOutlineOpacity) / 100
+'    borderARGBColour = Color_RGBtoARGB(borderRGBColour, borderOpacity) ' borderOpacity)
+'
+'    Call GdipCreateSolidFill(borderARGBColour, lngBrush)  ' This API requires ARGB format
+'
+'    ' border to the left
+'    rctText.Left = XLeft - bytBorderSize
+'    rctText.Top = YTop
+'    rctText.Right = textWidth
+'    rctText.Bottom = rctTextBottom
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'    ' border to the right
+'    rctText.Left = XLeft + bytBorderSize
+'    rctText.Top = YTop
+'    rctText.Right = textWidth
+'    rctText.Bottom = rctTextBottom
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'    ' border to the top
+'    rctText.Left = XLeft
+'    rctText.Top = YTop - bytBorderSize
+'    rctText.Right = textWidth
+'    rctText.Bottom = rctTextBottom
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'    ' border to the bottom
+'    rctText.Left = XLeft
+'    rctText.Top = YTop + bytBorderSize
+'    rctText.Right = textWidth
+'    rctText.Bottom = rctTextBottom
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'
+'
+'
+'    ' Now draw the text
+'
+'    ' set the colour for the text itself
+'    ' convert RD decimal colour to ARGB (opacity followed by RGB)
+'
+'    fontRGBColour = rDFontColor ' an RGB long required by GDI conversion tools
+'    fontOpacity = 255 * Val(sDFontOpacity) / 100
+'    fontARGBColour = Color_RGBtoARGB(fontRGBColour, fontOpacity) ' wants a RGB long and gives a long.
+'
+'    Call GdipCreateSolidFill(fontARGBColour, lngBrush)
+'
+'    rctText.Left = XLeft
+'    rctText.Top = YTop
+'    rctText.Right = textWidth
+'    rctText.Bottom = rctTextBottom
+'
+'    'legend =      graphic bitmap, StringToDraw, lengthOfTheStringToDraw, chosenFont, layoutRectangle, StringFormat As Long, brush As Long
+'    Call GdipDrawString(lngFont, StrConv(strText, vbUnicode), Len(strText), lngCurrentFont, rctText, lngFormat, lngBrush) ' Cairo.DrawText
+'
+'    Call GdipDeleteStringFormat(lngFormat)
+'    Call GdipDeleteFont(lngCurrentFont)
+'    Call GdipDeleteFontFamily(lngFontFamily)
+'    Call GdipDeleteBrush(lngBrush)
+'    Call GdipDeleteGraphics(lngFont)
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'DrawTheText_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure DrawTheText of Form dock"
+'
+'End Sub
 
 
 
@@ -5408,7 +5405,7 @@ Public Sub drawSmallStaticIcons()
                                             
         Call createNewGDIPBitmap ' clears the whole previously drawn image section and the animation continues
     
-        If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock(dockSkinStart, dockSkinWidth, True)
+        If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock(True)
                 
         ' set the size and initial position of all icons in small mode, setting public vars
         Call setTheSmallIconMetrics
@@ -6100,83 +6097,85 @@ End Sub
 
 ' Needless overkill, it has been replaced with a left hand image, a right hand image and a centre image, rectangular and 2000px wide that is cropped to fit.
 
-Private Sub applyThemeSkinToDock(ByVal dockSkinStart As Long, ByVal dockSkinWidth As Long, Optional ByRef shortdock As Boolean = False)
-    
-    Dim thiskey As String: thiskey = vbNullString
-    Dim bgThemeTopPxls As Long: bgThemeTopPxls = 0
-    Dim themeSkinLeft  As Long: themeSkinLeft = 0
-    Dim themeSkinWidth  As Long: themeSkinWidth = 0
-    Dim themeSkinRight  As Long: themeSkinRight = 0
-    Dim themeSkinTop  As Long: themeSkinTop = 0
-    
-    On Error GoTo applyThemeSkinToDock_Error
-    
-    dockSkinStart = iconPosLeftPxls - (sDSkinSize)
-    If shortdock = False Then
-        dockSkinWidth = (rdIconUpperBound * iconSizeSmallPxls) + iconSizeLargePxls * 2
-    Else
-        dockSkinWidth = (rdIconUpperBound * iconSizeSmallPxls)
-    End If
-    
-    ' .49 DAEB 01/04/2021 frmMain.frm added the vertical adjustment for sliding in and out STARTS
-    If autoSlideMode = "slideout" Then
-        If dockPosition = vbtop Then
-            ' set the skin to a position above the icons and modified in the Y axis by the slideTimer
-            bgThemeTopPxls = (dockDrawingYPositionPxls) - xAxisModifier '.nn
-        Else ' dockPosition = vbBottom
-            ' set the skin to a position above the small icons and modified in the Y axis by the slideTimer if the slider timer is running
-            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
-        End If
-    ElseIf autoSlideMode = "slidein" Then
-        If dockPosition = vbtop Then
-            ' set the skin to a position above the icons and modified in the Y axis by the slideTimer
-            bgThemeTopPxls = (dockDrawingYPositionPxls) + xAxisModifier '.nn
-        Else ' dockPosition = vbBottom
-            ' set the skin to a position above the small icons and modified in the Y axis by the slideTimer if the slider timer is running
-            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
-        End If
-    Else
-        If dockPosition = vbtop Then
-            ' set the skin to a position above the icons
-            bgThemeTopPxls = (dockDrawingYPositionPxls)  '.nn
-        Else ' dockPosition = vbBottom
-            ' set the skin to a position above the small icons
-            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
-        End If
-    End If
-    ' .49 DAEB 01/04/2021 frmMain.frm added the vertical adjustment for sliding in and out ENDS
-    
-    themeSkinLeft = (dockSkinStart + sDSkinSize)
-    themeSkinWidth = dockSkinWidth
-    themeSkinRight = themeSkinLeft + dockSkinWidth
-    themeSkinTop = ((bgThemeTopPxls + iconSizeSmallPxls / 2) - sDSkinSize / 2)
-
-    ' display the start theme left hand
-    thiskey = "sDSkinLeft" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
-    updateDisplayFromIconClass thiskey, (dockSkinStart), themeSkinTop, (sDSkinSize), (sDSkinSize), 4
-    
-    ' display the middle theme background
-    thiskey = "sDSkinMid" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
-    updateDisplayFromIconClass thiskey, themeSkinLeft, themeSkinTop, dockSkinWidth, sDSkinSize, 4
- 
-    ' display the end theme background
-    thiskey = "sDSkinRight" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
-    '                           thisCollection, strFilename ,  key,      Left          Top            Width,        Height
-    updateDisplayFromIconClass thiskey, themeSkinRight, themeSkinTop, sDSkinSize, sDSkinSize, 4
-
-    If IsUserAnAdmin() = 1 Then
-        If dockPosition = vbBottom Then updateDisplayFromIconClass "smallGoldCoinResizedImg128", (themeSkinLeft), (themeSkinTop - 17), (128), (128), 4
-        DrawTheText "Administrator Mode ", dockDrawingYPositionPxls, themeSkinLeft - 100, 300, rDFontName, Val(Abs(rDFontSize))
-    End If
-    
-   On Error GoTo 0
-   Exit Sub
-
-applyThemeSkinToDock_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure applyThemeSkinToDock of Form dock"
-
-End Sub
+'Private Sub applyThemeSkinToDock(Optional ByRef shortdock As Boolean = False)
+'
+'    Dim thiskey As String: thiskey = vbNullString
+'    Dim bgThemeTopPxls As Long: bgThemeTopPxls = 0
+'    Dim themeSkinLeft  As Long: themeSkinLeft = 0
+'    Dim themeSkinWidth  As Long: themeSkinWidth = 0
+'    Dim themeSkinRight  As Long: themeSkinRight = 0
+'    Dim themeSkinTop  As Long: themeSkinTop = 0
+'    Dim dockSkinStart As Long: dockSkinStart = 0
+'    Dim dockSkinWidth As Long: dockSkinWidth = 0
+'
+'    On Error GoTo applyThemeSkinToDock_Error
+'
+'    dockSkinStart = iconPosLeftPxls - (sDSkinSize)
+'    If shortdock = False Then
+'        dockSkinWidth = (rdIconUpperBound * iconSizeSmallPxls) + iconSizeLargePxls * 2
+'    Else
+'        dockSkinWidth = (rdIconUpperBound * iconSizeSmallPxls)
+'    End If
+'
+'    ' .49 DAEB 01/04/2021 frmMain.frm added the vertical adjustment for sliding in and out STARTS
+'    If autoSlideMode = "slideout" Then
+'        If dockPosition = vbtop Then
+'            ' set the skin to a position above the icons and modified in the Y axis by the slideTimer
+'            bgThemeTopPxls = (dockDrawingYPositionPxls) - xAxisModifier '.nn
+'        Else ' dockPosition = vbBottom
+'            ' set the skin to a position above the small icons and modified in the Y axis by the slideTimer if the slider timer is running
+'            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'        End If
+'    ElseIf autoSlideMode = "slidein" Then
+'        If dockPosition = vbtop Then
+'            ' set the skin to a position above the icons and modified in the Y axis by the slideTimer
+'            bgThemeTopPxls = (dockDrawingYPositionPxls) + xAxisModifier '.nn
+'        Else ' dockPosition = vbBottom
+'            ' set the skin to a position above the small icons and modified in the Y axis by the slideTimer if the slider timer is running
+'            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'        End If
+'    Else
+'        If dockPosition = vbtop Then
+'            ' set the skin to a position above the icons
+'            bgThemeTopPxls = (dockDrawingYPositionPxls)  '.nn
+'        Else ' dockPosition = vbBottom
+'            ' set the skin to a position above the small icons
+'            bgThemeTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
+'        End If
+'    End If
+'    ' .49 DAEB 01/04/2021 frmMain.frm added the vertical adjustment for sliding in and out ENDS
+'
+'    themeSkinLeft = (dockSkinStart + sDSkinSize)
+'    themeSkinWidth = dockSkinWidth
+'    themeSkinRight = themeSkinLeft + dockSkinWidth
+'    themeSkinTop = ((bgThemeTopPxls + iconSizeSmallPxls / 2) - sDSkinSize / 2)
+'
+'    ' display the start theme left hand
+'    thiskey = "sDSkinLeft" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
+'    updateDisplayFromIconClass thiskey, (dockSkinStart), themeSkinTop, (sDSkinSize), (sDSkinSize), 4
+'
+'    ' display the middle theme background
+'    thiskey = "sDSkinMid" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
+'    updateDisplayFromIconClass thiskey, themeSkinLeft, themeSkinTop, dockSkinWidth, sDSkinSize, 4
+'
+'    ' display the end theme background
+'    thiskey = "sDSkinRight" & "ResizedImg" & LTrim$(Str$(sDSkinSize))
+'    '                           thisCollection, strFilename ,  key,      Left          Top            Width,        Height
+'    updateDisplayFromIconClass thiskey, themeSkinRight, themeSkinTop, sDSkinSize, sDSkinSize, 4
+'
+'    If IsUserAnAdmin() = 1 Then
+'        If dockPosition = vbBottom Then updateDisplayFromIconClass "smallGoldCoinResizedImg128", (themeSkinLeft), (themeSkinTop - 17), (128), (128), 4
+'        DrawTheText "Administrator Mode ", dockDrawingYPositionPxls, themeSkinLeft - 100, 300, rDFontName, Val(Abs(rDFontSize))
+'    End If
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'applyThemeSkinToDock_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure applyThemeSkinToDock of Form dock"
+'
+'End Sub
 
 
 '---------------------------------------------------------------------------------------
@@ -7776,6 +7775,7 @@ Private Sub selectBubbleType(ByVal animationType As Integer)
     Select Case animationType
         Case 1
             Call sequentialBubbleAnimation ' the main animation
+            'Call updateDisplayFromIconCollection
         Case 2
             Call drawDockByCursorEntryPosition ' only when dockJustEntered = True
         Case 3

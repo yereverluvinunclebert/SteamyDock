@@ -295,6 +295,7 @@ Private Sub Form_Load()
     For Each Ctrl In Controls
          If (TypeOf Ctrl Is CommandButton) Or (TypeOf Ctrl Is Textbox) Or (TypeOf Ctrl Is FileListBox) Or (TypeOf Ctrl Is Label) Or (TypeOf Ctrl Is ComboBox) Or (TypeOf Ctrl Is CheckBox) Or (TypeOf Ctrl Is OptionButton) Or (TypeOf Ctrl Is Frame) Or (TypeOf Ctrl Is ListBox) Then
            If rDFontName <> "" Then Ctrl.Font.Name = rDFontName
+           If rDFontSize = "" Then rDFontSize = "8"
            If Val(Abs(rDFontSize)) > 0 Then Ctrl.Font.Size = Val(Abs(rDFontSize))
                        'Ctrl.Font.Italic = CBool(SDSuppliedFontItalics) TBD
            'If suppliedStyle <> "" Then Ctrl.Font.Style = suppliedStyle

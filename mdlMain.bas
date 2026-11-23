@@ -209,6 +209,13 @@ Public Declare Function BringWindowToTop Lib "user32.dll" (ByVal hWnd As Long) A
 #End If
 
 
+#If Not WIN64 Then ' compiled using 32bit compiler Then ' VB6 only
+
+    ' API to determine whether the program is running with administrator rights
+    Public Declare Function IsUserAnAdmin Lib "Shell32" Alias "#680" () As Integer
+
+#End If
+
 Public Const DI_NORMAL = 3
 Public Const LR_LOADFROMFILE As Long = &H10
 Public Const SW_RESTORE = 9
@@ -636,7 +643,20 @@ Public gblProcessTimerRunning As Boolean
 
 Public stopAnimating As Boolean
 
+Public iconHeightPxls As Single
+Public autoSlideMode As String
+Public dockDrawingYPositionPxls As Single
+Public xAxisModifier As Integer
+Public yAxisModifier As Integer
+Public iconPosLeftPxls As Single
+Public iconCurrentTopPxls As Long
+Public iconCurrentBottomPxls As Single
+Public screenHorizontalEdge As Single
+Public expandedDockWidth As Long
+Public blankClickEvent As Boolean
 
+Public hourglassimage As String
+Public hourglassTimerCount As Integer
 
 
 '---------------------------------------------------------------------------------------
@@ -3623,3 +3643,5 @@ SecureRandomHex64_Error:
      MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure SecureRandomHex64 of Module Module1"
 
 End Function
+
+

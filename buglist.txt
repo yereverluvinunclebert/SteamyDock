@@ -17,17 +17,24 @@ Overall status
 
 o Operating using sqlite.dll registered at runtime as per the RC6 DLLs. We have 32/64bit regfree code from V.G. implemented but unused.
 
-o Third stage WIP - convert current animation to new method using icon properties, step by step
+o Third stage WIP - convert current animation routines to new method using icon properties, step by step
 
-  new animations for all the icons 
-  eliminate the serialised nature of the existing code.
+o New animations for all the icons
+
+o Eliminate the serialised nature of the existing code.
 
 o Changing to WDL to prepare for 64bit compilation - module by module.
 
 o Possible RAM leak or SQL eating up the RAM slowly WIP
+
 o A Few bugs overall
   New animations required - starting to resolve using the icon properties class
-  Multi-monitor
+
+o  Multi-monitor
+
+o replace all PUBLIC vars with properties
+
+o move as much code as possible to modules from forms
 
 o Test all the VB6 collections with TB's own implementation of collections, faster. The current method is quick enough, a test only required.
 
@@ -996,8 +1003,7 @@ o Converted all public sVariables to icon class properties, eg.
  o replace all the scripting collections with VB6 collections
  o fixed the enable/disable load of transparent icons
 
-
-   All icons can store their properties within an icon keyed by name stored within a VB6 collection
+  All icons can store their properties within an icon keyed by name stored within a VB6 collection
 
   All icon dictionaries have been converted to collections to allow eventual fast insertion and re-ordering
   Disable this icon - functions
@@ -1027,3 +1033,18 @@ o bug when dragging 2nd or 3rd program to the dock, define the error and fix.
 o look at the defaultDockSettings.ini and create a default iconSettings.db
 
 o Fix the dockMaximum appearing several times. Due to a previous icon deletion, the database count ends up being greater than the collection count, then remove the excess records.
+
+o moved private sub sizeFullSizeIcon to public module to enable new animation routines
+o moved private sub sizeEachSmallIconToLeft to public module to enable new animation routines
+o moved private sub sizeEachResizedIconToRight to public module to enable new animation routines
+o moved private sub sizeEachSmallIconToRight to public module to enable new animation routines
+o moved private sub updateDisplayUsingLargeIcon to public module to enable new animation routines
+o moved private sub drawTextAboveIcon to public module to enable new animation routines
+o moved private sub DrawTheText to public module to enable new animation routines
+o changed some associated private vars to public to enable move
+o moved some associated private vars to modDisplay.bas to enable move
+o test seems very slow.
+o fix bug in killing a matching steamydock process that causes a msgbox to appear early before font size is set
+o moved private sub applyThemeSkinToDock to public module to enable new animation routines
+o added beginframe and endframe to cGDIPlusDockRenderer
+
