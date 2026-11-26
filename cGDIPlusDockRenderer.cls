@@ -68,7 +68,7 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon)
     ' 3. Draw using the icon's current properties.
     
     'Call updateDisplayFromIconClass(vbNullString, Icon.X, Icon.Y, Icon.Width, Icon.Height, 0, Icon.IconIndex)
-
+    
     ' Destination:
     ' Icon.X
     ' Icon.Y
@@ -90,8 +90,8 @@ Private Sub IDockRenderer_EndFrame()
     ' 2. Present the backbuffer.
     ' 3. Release temporary resources.
     
-    ' calling a public routine within a form is fine, a form is a class
-    Call dock.updateScreenUsingGDIPBitmap
+    ' now update the screen image using win32 API to update the all the placed GDiP elements
+    Call updateScreenUsingGDIPBitmap
 
     mFrameActive = False
 

@@ -204,7 +204,7 @@ Public dockSettingsFile As String
 Public gblsIconDataBase As String
 Public iconTempDataFile As String
 
-'Public toolSettingsFile  As String
+'Public docksettingsfile  As String
 
 'Public origSettingsFile As String
 Public RDinstalled As String
@@ -422,7 +422,7 @@ Private Declare Function QueryDosDevice Lib "kernel32" Alias "QueryDosDeviceA" (
 
 ' Public sdAppPath As String
 
-Public gDockRenderer As IDockRenderer
+
 
 
 '
@@ -437,9 +437,9 @@ Public Sub checkLicenceState()
     Dim slicence As String: slicence = "0"
 
     On Error GoTo checkLicenceState_Error
-    If debugflg = 1 Then debugLog "%" & " sub checkLicenceState"
+    If debugFlg = 1 Then debugLog "%" & " sub checkLicenceState"
 
-    'toolSettingsFile = App.Path & "\settings.ini"
+    'docksettingsfile = App.Path & "\settings.ini"
     ' read the tool's own settings file (
     If fFExists(dockSettingsFile) Then ' does the tool's own settings.ini exist?
         slicence = GetINISetting("Software\DockSettings", "Licence", dockSettingsFile)
@@ -626,7 +626,7 @@ Public Sub testWindowsVersion(ByRef classicThemeCapable As Boolean)
     
     ' ******  The IDE runs in compatibility mode so it will report the wrong version and thence the incorrect working folder
     
-    If debugflg = 1 Then debugLog "%" & " sub classicThemeCapable"
+    If debugFlg = 1 Then debugLog "%" & " sub classicThemeCapable"
 
     'Get the value of "ProgramFiles", or "ProgramFilesDir"
     
@@ -1459,7 +1459,7 @@ Public Sub checkRocketdockInstallation()
     
     ' check where rocketdock is installed
     On Error GoTo checkRocketdockInstallation_Error
-    If debugflg = 1 Then debugLog "% sub checkRocketdockInstallation"
+    If debugFlg = 1 Then debugLog "% sub checkRocketdockInstallation"
 
     RD86installed = driveCheck("Program Files (x86)\Rocketdock", "RocketDock.exe")
     RDinstalled = driveCheck("Program Files\Rocketdock", "RocketDock.exe")
@@ -1591,7 +1591,7 @@ Public Sub getAllDriveNames(sDriveStrings As String)
     
     On Error GoTo getAllDriveNames_Error
     
-    If debugflg = 1 Then debugLog "% sub sDriveStrings"
+    If debugFlg = 1 Then debugLog "% sub sDriveStrings"
 
     For Each vDrive In GetDrives(sDriveStrings) ' getdrives is a collection of drive name strings C:\, D:\ &c
         sDeviceName = GetNtDeviceNameForDrive(vDrive) ' \Device\HarddiskVolume1 are the default naming conventions for Windows drives
@@ -1905,7 +1905,7 @@ Public Sub checkSteamyDockInstallation()
     ' check where SteamyDock is installed
     On Error GoTo checkSteamyDockInstallation_Error
     
-    If debugflg = 1 Then debugLog "% sub checkSteamyDockInstallation"
+    If debugFlg = 1 Then debugLog "% sub checkSteamyDockInstallation"
 
     SD86installed = driveCheck("Program Files (x86)\SteamyDock", "steamyDock.exe")
     SDinstalled = driveCheck("Program Files\SteamyDock", "steamyDock.exe")
@@ -1962,7 +1962,7 @@ Public Sub locateDockSettingsFiles()
     Dim s As String: s = 0
         
     On Error GoTo locateDockSettingsFiles_Error
-    If debugflg = 1 Then debugLog "% sub locateDockSettingsFiles"
+    If debugFlg = 1 Then debugLog "% sub locateDockSettingsFiles"
     
     ' dock Settings main docksettings.ini
     dockSettingsDir = SpecialFolder(SpecialFolder_AppData) & "\steamyDock" ' just for this user alone
@@ -2503,7 +2503,7 @@ End Function
 '
 Public Sub getFileNameAndTitle(ByRef retFileName As String, ByRef retfileTitle As String)
    On Error GoTo getFileNameAndTitle_Error
-   If debugflg = 1 Then debugLog "%getFileNameAndTitle"
+   If debugFlg = 1 Then debugLog "%getFileNameAndTitle"
 
   If GetOpenFileName(x_OpenFilename) <> 0 Then
     If x_OpenFilename.lpstrFile = "*.*" Then
@@ -2545,7 +2545,7 @@ Public Function addTargetProgram(ByVal targetText As String) As String
     Const x_MaxBuffer = 256
     
     'On Error GoTo addTargetProgram_Error
-    If debugflg = 1 Then debugLog "%" & "addTargetProgram"
+    If debugFlg = 1 Then debugLog "%" & "addTargetProgram"
     
     'On Error GoTo l_err1
     'savLblTarget = txtTarget.Text

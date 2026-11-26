@@ -15,9 +15,13 @@ Overall status
   
   Working, a good learning platform and the dock functions.
 
+o
+
 o Operating using sqlite.dll registered at runtime as per the RC6 DLLs. We have 32/64bit regfree code from V.G. implemented but unused.
 
 o Third stage WIP - convert current animation routines to new method using icon properties, step by step
+        animation is operating but the test for icon postion is slightly out
+        
 
 o New animations for all the icons
 

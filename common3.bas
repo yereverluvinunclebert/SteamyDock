@@ -186,7 +186,7 @@ Public iconArrayLowerBound As Integer
 '
 '    ' first icon is always blank and non-editable
 '    If thisRecordNumber = 1 Then
-'        Call zeroAllIconCharacteristics
+'        'Call zeroAllIconCharacteristics
 '
 '        sTitle = "dockMinimum"
 '    End If
@@ -194,7 +194,7 @@ Public iconArrayLowerBound As Integer
 '    ' the very last icon is always blank and non-editable
 '    ' we add 2 to the recordNumberToWrite, 1 for the conversion from settings.ini to a random access data and then another position above the maximum for a blank icon
 '    If thisRecordNumber = rdIconUpperBound Then
-'        Call zeroAllIconCharacteristics
+'        'Call zeroAllIconCharacteristics
 '        sFilename = App.Path & "\blank.png"
 '        sTitle = "dockMaximum"
 '    End If

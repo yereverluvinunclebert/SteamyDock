@@ -115,6 +115,9 @@ Public Sub updateDisplayFromIconCollection()
         updateDisplayFromIconClass dragImageToDisplayKey, (apiMouse.X - iconSizeLargePxls / 2), (apiMouse.Y - iconSizeLargePxls / 2), (iconSizeLargePxls * 0.75), (iconSizeLargePxls * 0.75), 5, selectedIconIndex
     End If
 
+    'gDockRenderer.DrawIcon
+    
+    
     ' Tell the renderer that the frame is complete.
     gDockRenderer.EndFrame
 
@@ -851,5 +854,37 @@ Public Sub applyThemeSkinToDock(Optional ByRef shortdock As Boolean = False)
 applyThemeSkinToDock_Error:
 
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure applyThemeSkinToDock of Form dock"
+
+End Sub
+
+'---------------------------------------------------------------------------------------
+' Procedure : updateScreenUsingGDIPBitmap
+' Author    : beededea
+' Date      : 08/07/2024
+' Purpose   : now update the screen image using win32 to update the all the placed GDiP elements
+'---------------------------------------------------------------------------------------
+'
+Public Sub updateScreenUsingGDIPBitmap()
+
+   On Error GoTo updateScreenUsingGDIPBitmap_Error
+
+    Call GdipDeleteGraphics(iconBitmap)  'The GDIP graphics are deleted first
+    Call GdipDeleteGraphics(gdipFullScreenBitmap)  'The GDIP graphics are deleted first
+    
+    ' the third parameter is a pointer to a structure that specifies the new screen position of the layered window.
+    ' If the current position is not changing, pptDst can be NULL. It is null. We can play with it to move the screen
+    
+    'Update the specified whole window using the window handle (me.hwnd) selecting a handle to the bitmap (dc) and passing all the required characteristics
+    UpdateLayeredWindow dock.hWnd, hDCScreen, ByVal 0&, apiWindow, dcMemory, apiPoint, 0, funcBlend32bpp, ULW_ALPHA
+    
+'    ' delete temporary objects
+'    Call SelectObject(dcMemory, hOldBmp)
+
+   On Error GoTo 0
+   Exit Sub
+
+updateScreenUsingGDIPBitmap_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateScreenUsingGDIPBitmap of Form dock"
 
 End Sub

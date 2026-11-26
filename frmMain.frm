@@ -2968,37 +2968,37 @@ animateTimer_Error:
 
 End Sub
 
-'---------------------------------------------------------------------------------------
-' Procedure : updateScreenUsingGDIPBitmap
-' Author    : beededea
-' Date      : 08/07/2024
-' Purpose   : now update the image using GDIP to draw all the placed GDiP elements
-'---------------------------------------------------------------------------------------
+''---------------------------------------------------------------------------------------
+'' Procedure : updateScreenUsingGDIPBitmap
+'' Author    : beededea
+'' Date      : 08/07/2024
+'' Purpose   : now update the image using GDIP to draw all the placed GDiP elements
+''---------------------------------------------------------------------------------------
+''
+'Public Sub updateScreenUsingGDIPBitmap()
 '
-Public Sub updateScreenUsingGDIPBitmap()
-
-   On Error GoTo updateScreenUsingGDIPBitmap_Error
-
-    Call GdipDeleteGraphics(iconBitmap)  'The GDIP graphics are deleted first
-    Call GdipDeleteGraphics(gdipFullScreenBitmap)  'The GDIP graphics are deleted first
-    
-    ' the third parameter is a pointer to a structure that specifies the new screen position of the layered window.
-    ' If the current position is not changing, pptDst can be NULL. It is null. We can play with it to move the screen
-    
-    'Update the specified whole window using the window handle (me.hwnd) selecting a handle to the bitmap (dc) and passing all the required characteristics
-    UpdateLayeredWindow Me.hWnd, hDCScreen, ByVal 0&, apiWindow, dcMemory, apiPoint, 0, funcBlend32bpp, ULW_ALPHA
-    
-'    ' delete temporary objects
-'    Call SelectObject(dcMemory, hOldBmp)
-
-   On Error GoTo 0
-   Exit Sub
-
-updateScreenUsingGDIPBitmap_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateScreenUsingGDIPBitmap of Form dock"
-
-End Sub
+'   On Error GoTo updateScreenUsingGDIPBitmap_Error
+'
+'    Call GdipDeleteGraphics(iconBitmap)  'The GDIP graphics are deleted first
+'    Call GdipDeleteGraphics(gdipFullScreenBitmap)  'The GDIP graphics are deleted first
+'
+'    ' the third parameter is a pointer to a structure that specifies the new screen position of the layered window.
+'    ' If the current position is not changing, pptDst can be NULL. It is null. We can play with it to move the screen
+'
+'    'Update the specified whole window using the window handle (me.hwnd) selecting a handle to the bitmap (dc) and passing all the required characteristics
+'    UpdateLayeredWindow Me.hWnd, hDCScreen, ByVal 0&, apiWindow, dcMemory, apiPoint, 0, funcBlend32bpp, ULW_ALPHA
+'
+''    ' delete temporary objects
+''    Call SelectObject(dcMemory, hOldBmp)
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'updateScreenUsingGDIPBitmap_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateScreenUsingGDIPBitmap of Form dock"
+'
+'End Sub
 
 
 
@@ -3851,7 +3851,7 @@ Private Sub drawDockByCursorEntryPosition()
     ' small icons to the right shown in small mode
     Call sizeAndShowSmallIconsToRightByCEP(IconIndex, rightmostResizedIcon, rightIconWidthPxls, showsmall)
    
-    ' now update the image using GDI to draw all the placed GDiP elements
+    ' now update the screen image using win32 API to update the all the placed GDiP elements
     Call updateScreenUsingGDIPBitmap
    
    On Error GoTo 0
@@ -6979,6 +6979,7 @@ Public Sub HideDockNow()
     
     funcBlend32bpp.SourceConstantAlpha = 0
     
+    ' now update the screen image using win32 API to update the all the placed GDiP elements
     Call updateScreenUsingGDIPBitmap
     
     dockHidden = True
@@ -7017,6 +7018,7 @@ Public Sub ShowDockNow()
         
         funcBlend32bpp.SourceConstantAlpha = 255
         
+        ' now update the screen image using win32 API to update the all the placed GDiP elements
         Call updateScreenUsingGDIPBitmap
         
         tmrInsideDockTester.Enabled = True

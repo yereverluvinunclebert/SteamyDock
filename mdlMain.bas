@@ -658,6 +658,7 @@ Public blankClickEvent As Boolean
 Public hourglassimage As String
 Public hourglassTimerCount As Integer
 
+Public gDockRenderer As IDockRenderer
 
 '---------------------------------------------------------------------------------------
 ' Procedure : fTestCursorWithinDockYPosition
