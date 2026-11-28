@@ -69,7 +69,7 @@ Public Sub updateDisplayFromIconCollection()
     
     ' Pass every icon to the renderer.
     For Each Icon In sDockIcons
-    
+        
     ' stage 1 * migrate the routines to mdlSdMain below, changed supporting private vars to public and ensure each works.
     ' stage 2 animate using this routine instead of the sequential bubble animation
     ' stage 3 duplicate each routine, modify the usage of global vars to use local icon properties and test
@@ -94,10 +94,21 @@ Public Sub updateDisplayFromIconCollection()
         If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showsmall)
 '
 '        ' display the icon in the dock
+'        If showsmall = True Then ' display the small size icon or the red X if icon missing
+'            Call updateDisplayUsingLargeIcon(True, iconCount) ' display the larger size icon or the
+'        Else
+'            Call updateDisplayUsingLargeIcon(False, iconCount) ' display the larger size icon or the
+'        End If
+'
+        ' display the icon in the dock
         If showsmall = True Then ' display the small size icon or the red X if icon missing
-            Call updateDisplayUsingLargeIcon(True, iconCount) ' display the larger size icon or the
+            Call updateDisplayUsingSmallIcon(iconCount)
         Else
-            Call updateDisplayUsingLargeIcon(False, iconCount) ' display the larger size icon or the
+            If IconIndex = iconCount Then
+                Call updateDisplayUsingLargeIcon(True, iconCount) ' display the larger size icon or the
+            Else
+                Call updateDisplayUsingLargeIcon(False, iconCount) ' display the larger size icon or the
+            End If
         End If
 
 '        'now draw the icon text above the selected icon

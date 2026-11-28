@@ -38,7 +38,7 @@ Private Sub IDockRenderer_BeginFrame()
     
     mIconCount = 0
 
-    Debug.Print "----- BEGIN FRAME -----"
+'    Debug.Print "----- BEGIN FRAME -----"
     
     ' 1. Obtain the backbuffer.
     ' 2. Create or obtain the GDI+ graphics context.
@@ -59,16 +59,14 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon)
     
     mIconCount = mIconCount + 1
 
-    Debug.Print "Icon: " & Icon.FileName
-    Debug.Print "Position: "; Icon.X; ","; Icon.Y
-    Debug.Print "Size: "; Icon.Width; "x"; Icon.Height
+'    Debug.Print "Icon: " & Icon.FileName
+'    Debug.Print "Position: "; Icon.X; ","; Icon.Y
+'    Debug.Print "Size: "; Icon.Width; "x"; Icon.Height
 
     ' 1. Retrieve the appropriate cached image.
     ' 2. Obtain its GDI+ image handle.
     ' 3. Draw using the icon's current properties.
-    
-    'Call updateDisplayFromIconClass(vbNullString, Icon.X, Icon.Y, Icon.Width, Icon.Height, 0, Icon.IconIndex)
-    
+        
     ' Destination:
     ' Icon.X
     ' Icon.Y
@@ -83,13 +81,10 @@ Private Sub IDockRenderer_EndFrame()
 
     If Not mFrameActive Then Exit Sub
 
-    Debug.Print "Icons drawn: "; mIconCount
-    Debug.Print "----- END FRAME -----"
+'    Debug.Print "Icons drawn: "; mIconCount
+'    Debug.Print "----- END FRAME -----"
 
-    ' 1. Complete drawing.
-    ' 2. Present the backbuffer.
-    ' 3. Release temporary resources.
-    
+    ' Release temporary resources, iconBitmap and gdipFullScreenBitmap
     ' now update the screen image using win32 API to update the all the placed GDiP elements
     Call updateScreenUsingGDIPBitmap
 

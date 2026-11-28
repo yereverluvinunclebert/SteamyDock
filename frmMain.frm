@@ -2588,9 +2588,9 @@ Private Function IconUnderCursor(ByVal MouseX As Long, _
     For Each Icon In sDockIcons
 
         If MouseX >= Icon.X _
-        And MouseX < Icon.X + Icon.Width _
-        And MouseY >= Icon.Y _
-        And MouseY < Icon.Y + Icon.Height Then
+        And MouseX < Icon.X + Icon.Width Then
+'        And MouseY >= Icon.Y _
+'        And MouseY < Icon.Y + Icon.Height Then
 
             Set IconUnderCursor = Icon
             Exit Function
@@ -2837,8 +2837,8 @@ Private Sub animateTimer_Timer()
     Dim useloop As Integer: useloop = 0
     Dim thiskey As String: thiskey = vbNullString
     Dim textWidth As Integer: textWidth = 0
-    Dim insideIcon As Boolean: insideIcon = False
-'    Dim HitIcon As cwMainIcon
+    'Dim insideIcon As Boolean: insideIcon = False
+    Dim HitIcon As cwMainIcon
 '    Dim a As String
     
     On Error GoTo animateTimer_Error
@@ -2870,21 +2870,21 @@ Private Sub animateTimer_Timer()
     expandedDockWidth = 0
     
     
-' * new method that determines if and where exactly the mouse is in the < horizontal > icon hover area commented out as it causes a icon growth problem
+' * new method that determines if and where exactly the mouse is in the < horizontal > icon hover area, uses 16-19%
 
-'    Set HitIcon = IconUnderCursor(apiMouse.X, apiMouse.Y)
-'
-'    If Not HitIcon Is Nothing Then
-'        ' determines the icon index, ie. which icon is clicked upon
-'        'a = HitIcon.Title 'identifies it.
-'        IconIndex = HitIcon.IconIndex
-'        iconXOffset = apiMouse.X - sDockIcons(IconIndex).X
-'
-'        Debug.Print "HitIcon = " & IconIndex
-'    End If
+    Set HitIcon = IconUnderCursor(apiMouse.X, apiMouse.Y)
+
+    If Not HitIcon Is Nothing Then
+        ' determines the icon index, ie. which icon is clicked upon
+        'a = HitIcon.Title 'identifies it for debugging
+        IconIndex = HitIcon.IconIndex
+        iconXOffset = apiMouse.X - sDockIcons(IconIndex).X
+
+        'Debug.Print "HitIcon = " & IconIndex
+    End If
 
 
-' * old method for determining the position of the mouse and which icon is clicked using arrays to hold the icon positions is retained for reference
+' * old method for determining the position of the mouse and which icon is clicked using arrays to hold the icon positions is retained for reference and speed testing
     
     ' determines if and where exactly the mouse is in the < horizontal > icon hover area old method
 '    For useloop = iconArrayLowerBound To rdIconUpperBound
@@ -2903,23 +2903,22 @@ Private Sub animateTimer_Timer()
 '    Next useloop
 '
         
-' * combination method using icon properties to determine if and where exactly the mouse is in the < horizontal > icon hover area
+' * combination method using icon properties to determine if and where exactly the mouse is in the < horizontal > icon hover area, uses 17-19%
 
-    For useloop = iconArrayLowerBound To rdIconUpperBound
-
-        ' determines the icon index, ie. which icon is clicked upon
-        insideIcon = apiMouse.X >= sDockIcons(useloop).X And apiMouse.X <= (sDockIcons(useloop).X + sDockIcons(useloop).Width)
-
-        If insideIcon Then
-            ' this is the current icon number being hovered over
-            IconIndex = useloop
-            'Debug.Print "HitIcon = " & IconIndex
-            ' this uses the current icon left position as the place to draw the main icon
-            iconXOffset = apiMouse.X - sDockIcons(useloop).X
-            Exit For ' as soon as we have the index we no longer have to stay in the loop
-        End If
-    Next useloop
-        
+'    For useloop = iconArrayLowerBound To rdIconUpperBound
+'
+'        ' determines the icon index, ie. which icon is clicked upon
+'        insideIcon = apiMouse.X >= sDockIcons(useloop).X And apiMouse.X <= (sDockIcons(useloop).X + sDockIcons(useloop).Width)
+'
+'        If insideIcon Then
+'            ' this is the current icon number being hovered over
+'            IconIndex = useloop
+'            'Debug.Print "HitIcon = " & IconIndex
+'            ' this uses the current icon left position as the place to draw the main icon
+'            iconXOffset = apiMouse.X - sDockIcons(useloop).X
+'            Exit For ' as soon as we have the index we no longer have to stay in the loop
+'        End If
+'    Next useloop
         
     ' put starting left position back again for the dock background
     iconPosLeftPxls = leftMostIconXPositionPxls
