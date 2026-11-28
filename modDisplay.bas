@@ -24,9 +24,8 @@ Private lngFormat As Long
 ' Author    : beededea
 ' Date      : 05/11/2026
 ' Purpose   : updateDisplayFromIconCollection is the main animator. Using GDI+ it places the icons from left to
-'             right, storing the icon positions in an array so the current chosen icon can be acted upon.
-'             The previous drawDockByCursorEntryPosition places all the icons according to the position they find
-'             themselves in when the cursor enters the dock.
+'             right, the previous drawDockByCursorEntryPosition places all the icons according to the position
+'             they find themselves in when the cursor enters the dock.
 '             This routine simply takes those stored positions and then animates them sequentially from a to z
 '---------------------------------------------------------------------------------------
 '
@@ -56,6 +55,7 @@ Public Sub updateDisplayFromIconCollection()
    
     iconPosLeftPxls = saveStartLeftPxls
 
+    'draw the theme or skin behind the icons
     If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock
         
     Call determineDynamicIconRangeToAnimate(leftmostResizedIcon, rightmostResizedIcon)
@@ -77,15 +77,16 @@ Public Sub updateDisplayFromIconCollection()
 
     iconCount = 0
 
-    ' Pass every icon to the renderer.
-    For Each Icon In sDockIcons
-
-        iconCount = iconCount + 1
+    ' For Each Icon In sDockIcons ' we cannot use this foreach as dragging to the dock needs to complete and the new icon added to the collection
+        ' iconCount = iconCount + 1
         
-        ' routines follow that size the icons
+    ' resize all the icons as we run through each in the loop, display them just before the end of the loop, pass each icon to the renderer.
+    For iconCount = iconArrayLowerBound To rdIconUpperBound ' loop through all the icons one by one
+                
+        ' the routines that follow size the icons one by one
 
         ' test to see if this icon is the main fullsize icon
-        Call sizeFullSizeIcon(iconCount, showSmall)
+        Call newSizeFullSizeIcon(iconCount, showSmall)
         
         ' test to see if this icon is within the group of icons immediately to the left of the main icon, resized dynamically
         Call sizeEachResizedIconToLeft(iconCount, leftmostResizedIcon, showSmall)
@@ -95,20 +96,8 @@ Public Sub updateDisplayFromIconCollection()
 
         ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
         If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showSmall)
-               
-'        ' display the icon in the dock
-'        If showsmall = True Then ' display the small size icon or the red X if icon missing
-'            Call updateDisplayUsingSmallIcon(iconCount)
-'        Else
-'            If IconIndex = iconCount Then
-'                Call updateDisplayUsingLargeIcon(True, iconCount)
-'            Else
-'                Call updateDisplayUsingLargeIcon(False, iconCount)
-'            End If
-'        End If
-'
-'        'now draw the icon text above the selected icon
-'        Call drawTextAboveIcon(iconCount, textWidth)
+        
+        Set Icon = sDockIcons(iconCount)
         
         ' display the icon in the dock using GDI+
         gDockRenderer.DrawIcon Icon, showSmall
@@ -294,6 +283,74 @@ sizeFullSizeIcon_Error:
 
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeFullSizeIcon of Form dock"
 End Sub
+
+'---------------------------------------------------------------------------------------
+' Procedure : newSizeFullSizeIcon
+' Author    : beededea
+' Date      : 19/07/2025
+' Purpose   : the main fullsize icon
+'---------------------------------------------------------------------------------------
+'
+Public Sub newSizeFullSizeIcon(ByVal useloop As Integer, ByRef showSmall As Boolean)
+                     
+   On Error GoTo newSizeFullSizeIcon_Error
+
+        If useloop = IconIndex Then
+
+            iconHeightPxls = iconSizeLargePxls
+            iconWidthPxls = iconSizeLargePxls
+            
+            If dockPosition = vbBottom Then
+                
+                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+                    iconCurrentTopPxls = dockDrawingYPositionPxls + xAxisModifier
+                ElseIf autoSlideMode = "slidein" Then
+                    iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
+                Else
+                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
+                    iconCurrentTopPxls = dockDrawingYPositionPxls
+                End If
+                
+                If selectedIconIndex = IconIndex Then
+                    iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
+                End If
+            End If
+            
+            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+                
+                ' the slidein/out
+                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+                ElseIf autoSlideMode = "slidein" Then
+                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+                Else
+                    iconCurrentTopPxls = dockDrawingYPositionPxls
+                End If
+                
+                If selectedIconIndex = IconIndex Then iconCurrentTopPxls = dockDrawingYPositionPxls + bounceHeight
+            End If
+
+            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeLargePxls
+            
+            showSmall = False
+
+            ' pass the values to the icon properties
+            'sIcon.IconIndex = useloop
+'            sIcon.Height = iconSizeLargePxls
+'            sIcon.Width = iconSizeLargePxls
+'            sIcon.Y = iconCurrentTopPxls
+
+            expandedDockWidth = expandedDockWidth + (iconWidthPxls)
+    End If
+
+   On Error GoTo 0
+   Exit Sub
+
+newSizeFullSizeIcon_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newSizeFullSizeIcon of Form dock"
+End Sub
+
 
 
 '---------------------------------------------------------------------------------------

@@ -2833,7 +2833,7 @@ End Sub
 '---------------------------------------------------------------------------------------
 '
 Private Sub animateTimer_Timer()
-    Dim showsmall As Boolean: showsmall = False
+    Dim showSmall As Boolean: showSmall = False
     Dim useloop As Integer: useloop = 0
     Dim thiskey As String: thiskey = vbNullString
     Dim textWidth As Integer: textWidth = 0
@@ -2865,7 +2865,7 @@ Private Sub animateTimer_Timer()
     savApIMouseY = apiMouse.Y
     savApIMouseX = apiMouse.X
     
-    showsmall = True
+    showSmall = True
     bDrawn = False
     expandedDockWidth = 0
     
@@ -2943,7 +2943,7 @@ Private Sub animateTimer_Timer()
         If Val(rDHoverFX) = 0 Then
             ' the none choice, simply bounces the small icon without growing it at all
         ElseIf Val(rDHoverFX) = 1 Then
-            Call selectBubbleType(1) ' select sequentialBubbleAnimation
+            Call selectBubbleType(1) ' select the sequential Bubble type Animation
         ElseIf Val(rDHoverFX) = 2 Then
             'Call sequentialBubbleAnimation ' the current zoom: Bubble animation
             ' the zoom plateau animation, as per the current animation makes n number of central icons assume the full size
@@ -3034,7 +3034,7 @@ Public Sub sequentialBubbleAnimation()
 
 ' NOTE: now replaced by updateDisplayFromIconCollection
  
-    Dim showsmall As Boolean: showsmall = False
+    Dim showSmall As Boolean: showSmall = False
     Dim useloop As Integer: useloop = 0
     Dim useloop2 As Integer: useloop2 = 0
     Dim thiskey As String: thiskey = ""
@@ -3083,19 +3083,19 @@ Public Sub sequentialBubbleAnimation()
         ' If useloop = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(useloop, leftmostResizedIcon, showsmall)
 
         ' test to see if this icon is the main fullsize icon
-        Call sizeFullSizeIcon(useloop, showsmall)
+        Call sizeFullSizeIcon(useloop, showSmall)
         
         ' test to see if this icon is within the group of icons immediately to the left of the main icon, resized dynamically
-        Call sizeEachResizedIconToLeft(useloop, leftmostResizedIcon, showsmall)
+        Call sizeEachResizedIconToLeft(useloop, leftmostResizedIcon, showSmall)
 
         ' test to see if this icon is within the group of icons to the right of the main icon, resized dynamically
-        Call sizeEachResizedIconToRight(useloop, rightmostResizedIcon, showsmall)
+        Call sizeEachResizedIconToRight(useloop, rightmostResizedIcon, showSmall)
 
         ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
-        If useloop = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(useloop, rightmostResizedIcon, showsmall)
+        If useloop = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(useloop, rightmostResizedIcon, showSmall)
                
         ' display the icon in the dock
-        If showsmall = True Then ' display the small size icon or the red X if icon missing
+        If showSmall = True Then ' display the small size icon or the red X if icon missing
             Call updateDisplayUsingSmallIcon(useloop)
         Else
             If IconIndex = useloop Then
@@ -3766,7 +3766,7 @@ End Sub
 '
 Private Sub drawDockByCursorEntryPosition()
 
-    Dim showsmall As Boolean: showsmall = False
+    Dim showSmall As Boolean: showSmall = False
     Dim textWidth As Integer: textWidth = 0
     Dim leftmostResizedIcon As Integer: leftmostResizedIcon = 0
     Dim rightmostResizedIcon As Integer: rightmostResizedIcon = 0
@@ -3796,21 +3796,21 @@ Private Sub drawDockByCursorEntryPosition()
     Call determineDynamicIconRangeToAnimate(leftmostResizedIcon, rightmostResizedIcon)
 
     ' the main fullsize icon
-    Call sizeAndShowFullSizeIconByCEP(IconIndex, showsmall)
+    Call sizeAndShowFullSizeIconByCEP(IconIndex, showSmall)
     mainIconWidthPxls = iconWidthPxls
     
     ' what should be the very small group of icons to the left of the main icon, resized dynamically, currently caters only for one
-    Call sizeAndShowSingleMainIconToLeftByCEP(IconIndex, leftmostResizedIcon, showsmall)
+    Call sizeAndShowSingleMainIconToLeftByCEP(IconIndex, leftmostResizedIcon, showSmall)
 
     ' what should be the group of icons to the right of the main icon, resized dynamically, currently caters only for one
-    Call sizeAndShowSingleMainIconToRightByCEP(IconIndex, rightmostResizedIcon, mainIconWidthPxls, showsmall)
+    Call sizeAndShowSingleMainIconToRightByCEP(IconIndex, rightmostResizedIcon, mainIconWidthPxls, showSmall)
     rightIconWidthPxls = iconWidthPxls
 
     ' small icons to the left shown in small mode
-    Call sizeAndShowSmallIconsToLeftByCEP(IconIndex, leftmostResizedIcon, showsmall)
+    Call sizeAndShowSmallIconsToLeftByCEP(IconIndex, leftmostResizedIcon, showSmall)
 
     ' small icons to the right shown in small mode
-    Call sizeAndShowSmallIconsToRightByCEP(IconIndex, rightmostResizedIcon, rightIconWidthPxls, showsmall)
+    Call sizeAndShowSmallIconsToRightByCEP(IconIndex, rightmostResizedIcon, rightIconWidthPxls, showSmall)
    
     ' now update the screen image using win32 API to update the all the placed GDiP elements
     Call updateScreenUsingGDIPBitmap
@@ -3829,7 +3829,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub sizeAndShowFullSizeIconByCEP(ByVal thisIconIndex As Integer, ByRef showsmall As Boolean)
+Private Sub sizeAndShowFullSizeIconByCEP(ByVal thisIconIndex As Integer, ByRef showSmall As Boolean)
 
     Dim mainIconWidthPxls  As Integer: mainIconWidthPxls = 0
     Dim textWidth As Integer: textWidth = 0
@@ -3843,7 +3843,7 @@ Private Sub sizeAndShowFullSizeIconByCEP(ByVal thisIconIndex As Integer, ByRef s
     iconWidthPxls = iconSizeLargePxls
     mainIconWidthPxls = iconWidthPxls
     
-    Call sizeFullSizeIcon(thisIconIndex, showsmall)
+    Call sizeFullSizeIcon(thisIconIndex, showSmall)
 
     ' the following two lines  position the main icon initially to the main icon's leftmost start point when small
     ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
@@ -3874,7 +3874,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub sizeAndShowSingleMainIconToLeftByCEP(ByVal thisIconIndex As Integer, ByVal leftmostResizedIcon As Integer, ByRef showsmall As Boolean)
+Private Sub sizeAndShowSingleMainIconToLeftByCEP(ByVal thisIconIndex As Integer, ByVal leftmostResizedIcon As Integer, ByRef showSmall As Boolean)
 
     '===================
     ' one icon to the left, resized dynamically
@@ -3923,7 +3923,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub sizeAndShowSingleMainIconToRightByCEP(ByVal thisIconIndex As Integer, ByVal rightmostResizedIcon As Integer, ByVal mainIconWidthPxls As Integer, ByRef showsmall As Boolean)
+Private Sub sizeAndShowSingleMainIconToRightByCEP(ByVal thisIconIndex As Integer, ByVal rightmostResizedIcon As Integer, ByVal mainIconWidthPxls As Integer, ByRef showSmall As Boolean)
     Dim rightIconWidthPxls As Integer: rightIconWidthPxls = 0
 
     '===================
@@ -3975,7 +3975,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub sizeAndShowSmallIconsToLeftByCEP(ByVal thisIconIndex As Integer, ByRef leftmostResizedIcon As Integer, ByRef showsmall As Boolean)
+Private Sub sizeAndShowSmallIconsToLeftByCEP(ByVal thisIconIndex As Integer, ByRef leftmostResizedIcon As Integer, ByRef showSmall As Boolean)
     Dim leftLoop As Integer: leftLoop = 0
     Dim thiskey As String: thiskey = vbNullString
     Dim sized As Boolean: sized = False
@@ -3992,7 +3992,7 @@ Private Sub sizeAndShowSmallIconsToLeftByCEP(ByVal thisIconIndex As Integer, ByR
 
             ' small icons to the left shown in small mode, we only need to do this on the first small icon
             If sized = False Then
-                Call sizeEachSmallIconToLeft(leftLoop, leftmostResizedIcon, showsmall)
+                Call sizeEachSmallIconToLeft(leftLoop, leftmostResizedIcon, showSmall)
                 sized = True
             End If
 
@@ -4027,7 +4027,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub sizeAndShowSmallIconsToRightByCEP(ByVal thisIconIndex As Integer, ByRef rightmostResizedIcon As Integer, ByRef rightIconWidthPxls As Integer, ByRef showsmall As Boolean)
+Private Sub sizeAndShowSmallIconsToRightByCEP(ByVal thisIconIndex As Integer, ByRef rightmostResizedIcon As Integer, ByRef rightIconWidthPxls As Integer, ByRef showSmall As Boolean)
     Dim rightLoop As Integer: rightLoop = 0
     Dim thiskey As String: thiskey = vbNullString
     '====================
@@ -4046,7 +4046,7 @@ Private Sub sizeAndShowSmallIconsToRightByCEP(ByVal thisIconIndex As Integer, By
        
        For rightLoop = thisIconIndex + 2 To rdIconUpperBound
 
-            Call sizeEachSmallIconToRight(rightLoop, rightmostResizedIcon, showsmall)
+            Call sizeEachSmallIconToRight(rightLoop, rightmostResizedIcon, showSmall)
 
             iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
         
@@ -7737,8 +7737,8 @@ Private Sub selectBubbleType(ByVal animationType As Integer)
 
     Select Case animationType
         Case 1
-            'Call sequentialBubbleAnimation ' the main animation
-            Call updateDisplayFromIconCollection
+            'Call sequentialBubbleAnimation ' the main animation no longer used
+            Call updateDisplayFromIconCollection ' the new animation
         Case 2
             Call drawDockByCursorEntryPosition ' only when dockJustEntered = True
         Case 3
