@@ -23,13 +23,16 @@ Private lngFormat As Long
 ' Procedure : updateDisplayFromIconCollection
 ' Author    : beededea
 ' Date      : 05/11/2026
-' Purpose   : This is the new icon framework that will be called frequently by an animating timer
-'             putting icon images on the main display using a graphics method, currently GDI+.
+' Purpose   : updateDisplayFromIconCollection is the main animator. Using GDI+ it places the icons from left to
+'             right, storing the icon positions in an array so the current chosen icon can be acted upon.
+'             The previous drawDockByCursorEntryPosition places all the icons according to the position they find
+'             themselves in when the cursor enters the dock.
+'             This routine simply takes those stored positions and then animates them sequentially from a to z
 '---------------------------------------------------------------------------------------
 '
 Public Sub updateDisplayFromIconCollection()
 
-    Dim showsmall As Boolean
+    Dim showSmall As Boolean
     Dim thiskey As String
     Dim thiskey2 As String
     Dim textWidth As Integer
@@ -60,7 +63,7 @@ Public Sub updateDisplayFromIconCollection()
     bumpFactor = 1.2 ' this determines the 'bumpiness' of the transition of switching from one icon to the next
     If usedMenuFlag = False Then ' only recalculate dynamicSizeModifierPxls for the bump animation when the menu has not recently been used
         
-        ' this is the actual line that does the main animation
+        ' this is the actual line that calculates the animated icon size to the function that does the main animation
         dynamicSizeModifierPxls = ((apiMouse.X) - iconStoreLeftPixels(IconIndex)) / (bumpFactor)
     
     Else
@@ -68,7 +71,7 @@ Public Sub updateDisplayFromIconCollection()
     End If
     
     'stage 1 * migrate the routines to mdlSdMain below, changed supporting private vars to public and ensure each works.
-    'stage 2 animate using this routine instead of the sequential bubble animation
+    'stage 2 * animate using this routine instead of the sequential bubble animation
     'stage 3 duplicate each routine, modify the usage of global vars to use local icon properties and test
     'stage 4 comment out the old code
 
@@ -78,35 +81,37 @@ Public Sub updateDisplayFromIconCollection()
     For Each Icon In sDockIcons
 
         iconCount = iconCount + 1
-                    
-        ' size all small icons to the left of the main icons, each sized as per small mode, do it just ONCE, all the other icons will take that same size without recalculating
-        ' If iconCount = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(iconCount, leftmostResizedIcon, showsmall)
+        
+        ' routines follow that size the icons
 
         ' test to see if this icon is the main fullsize icon
-        Call sizeFullSizeIcon(iconCount, showsmall)
+        Call sizeFullSizeIcon(iconCount, showSmall)
         
         ' test to see if this icon is within the group of icons immediately to the left of the main icon, resized dynamically
-        Call sizeEachResizedIconToLeft(iconCount, leftmostResizedIcon, showsmall)
+        Call sizeEachResizedIconToLeft(iconCount, leftmostResizedIcon, showSmall)
 
         ' test to see if this icon is within the group of icons to the right of the main icon, resized dynamically
-        Call sizeEachResizedIconToRight(iconCount, rightmostResizedIcon, showsmall)
+        Call sizeEachResizedIconToRight(iconCount, rightmostResizedIcon, showSmall)
 
         ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
-        If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showsmall)
+        If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showSmall)
                
-        ' display the icon in the dock
-        If showsmall = True Then ' display the small size icon or the red X if icon missing
-            Call updateDisplayUsingSmallIcon(iconCount)
-        Else
-            If IconIndex = iconCount Then
-                Call updateDisplayUsingLargeIcon(True, iconCount) ' display the larger size icon or the
-            Else
-                Call updateDisplayUsingLargeIcon(False, iconCount) ' display the larger size icon or the
-            End If
-        End If
-
-        'now draw the icon text above the selected icon
-        Call drawTextAboveIcon(iconCount, textWidth)
+'        ' display the icon in the dock
+'        If showsmall = True Then ' display the small size icon or the red X if icon missing
+'            Call updateDisplayUsingSmallIcon(iconCount)
+'        Else
+'            If IconIndex = iconCount Then
+'                Call updateDisplayUsingLargeIcon(True, iconCount)
+'            Else
+'                Call updateDisplayUsingLargeIcon(False, iconCount)
+'            End If
+'        End If
+'
+'        'now draw the icon text above the selected icon
+'        Call drawTextAboveIcon(iconCount, textWidth)
+        
+        ' display the icon in the dock using GDI+
+        gDockRenderer.DrawIcon Icon, showSmall
         
         ' store the icon current position in the array
         Call storeCurrentIconPositions(iconCount)
@@ -120,8 +125,6 @@ Public Sub updateDisplayFromIconCollection()
         updateDisplayFromIconClass dragImageToDisplayKey, (apiMouse.X - iconSizeLargePxls / 2), (apiMouse.Y - iconSizeLargePxls / 2), (iconSizeLargePxls * 0.75), (iconSizeLargePxls * 0.75), 5, selectedIconIndex
     End If
     
-    gDockRenderer.DrawIcon
-        
     ' Tell the renderer that the frame is complete.
     gDockRenderer.EndFrame
 
@@ -171,7 +174,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub sizeEachSmallIconToLeft(ByVal useloop As Integer, ByVal leftmostAnimatedIcon As Integer, ByRef showsmall As Boolean)
+Public Sub sizeEachSmallIconToLeft(ByVal useloop As Integer, ByVal leftmostAnimatedIcon As Integer, ByRef showSmall As Boolean)
    On Error GoTo sizeEachSmallIconToLeft_Error
 
         If useloop < leftmostAnimatedIcon Then  'small icons to the left shown in small mode
@@ -209,7 +212,7 @@ Public Sub sizeEachSmallIconToLeft(ByVal useloop As Integer, ByVal leftmostAnima
             End If
 
             'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-            showsmall = True
+            showSmall = True
             expandedDockWidth = expandedDockWidth + iconWidthPxls
         End If
 
@@ -229,7 +232,7 @@ End Sub
 ' Purpose   : the main fullsize icon
 '---------------------------------------------------------------------------------------
 '
-Public Sub sizeFullSizeIcon(ByVal useloop As Integer, ByRef showsmall As Boolean)
+Public Sub sizeFullSizeIcon(ByVal useloop As Integer, ByRef showSmall As Boolean)
                      
    On Error GoTo sizeFullSizeIcon_Error
 
@@ -270,7 +273,7 @@ Public Sub sizeFullSizeIcon(ByVal useloop As Integer, ByRef showsmall As Boolean
 
             'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeLargePxls
 '            If useloop = 0 Then
-                showsmall = False
+                showSmall = False
 '            Else
 '                showsmall = False
 '            End If
@@ -300,7 +303,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub sizeEachResizedIconToLeft(ByVal useloop As Integer, ByVal leftmostResizedIcon As Integer, ByRef showsmall As Boolean)
+Public Sub sizeEachResizedIconToLeft(ByVal useloop As Integer, ByVal leftmostResizedIcon As Integer, ByRef showSmall As Boolean)
 
     Dim useloop2 As Integer: useloop2 = 0
 '    Dim resizeProportion As Double: resizeProportion = 0
@@ -353,7 +356,7 @@ Public Sub sizeEachResizedIconToLeft(ByVal useloop As Integer, ByVal leftmostRes
              'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeLargePxls - dynamicSizeModifierPxls)
             
              expandedDockWidth = expandedDockWidth + iconWidthPxls
-             showsmall = False
+             showSmall = False
 
         Next useloop2
     End If
@@ -373,7 +376,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub sizeEachResizedIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
+Public Sub sizeEachResizedIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showSmall As Boolean)
    On Error GoTo sizeEachResizedIconToRight_Error
 
     If useloop > IconIndex And useloop <= rightmostResizedIcon Then
@@ -410,7 +413,7 @@ Public Sub sizeEachResizedIconToRight(ByVal useloop As Integer, ByVal rightmostR
         
         'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)
         expandedDockWidth = expandedDockWidth + iconWidthPxls
-        showsmall = False
+        showSmall = False
     End If
 
    On Error GoTo 0
@@ -428,7 +431,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub sizeEachSmallIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showsmall As Boolean)
+Public Sub sizeEachSmallIconToRight(ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showSmall As Boolean)
             
    On Error GoTo sizeEachSmallIconToRight_Error
 
@@ -463,7 +466,7 @@ Public Sub sizeEachSmallIconToRight(ByVal useloop As Integer, ByVal rightmostRes
 
             'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
             expandedDockWidth = expandedDockWidth + iconWidthPxls
-            showsmall = True
+            showSmall = True
         End If
 
    On Error GoTo 0
@@ -486,19 +489,9 @@ End Sub
 Public Sub updateDisplayUsingSmallIcon(ByVal useloop As Integer)
     Dim thiskey As String: thiskey = ""
     Dim thisDisabled As String: thisDisabled = ""
-    ' Dim stringKeyValue As String
     
     On Error GoTo updateDisplayUsingSmallIcon_Error
-    
-    ' stringKeyValue =  CStr(useloop)
-    
-    ' check the recently disabled flag and display the transparent version instead
-'    If sDockIcons(useloop).Disabled = 1 Then
-'        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeSmallPxls))
-'    Else
-'        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeSmallPxls))
-'    End If
-    
+        
     ' next line is a temporary bug fix to issue where the scripting dictionary allows for a useloop value of 0 resulting in a malformed key but Cristian Buse'
     ' dictionary replacement does not allow it as it based upon arrays. I don't want to alter the calling code  as that had unforessen effects
     ' so, for the moment a workaround.
@@ -625,7 +618,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub drawTextAboveIcon(ByVal useloop As Integer, ByVal textWidth As Integer)
+Public Sub drawTextAboveIcon(ByVal useloop As Integer, Optional ByVal textWidth As Integer)
         
    ' Dim stringKeyValue As String
    

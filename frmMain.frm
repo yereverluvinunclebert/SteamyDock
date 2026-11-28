@@ -3031,6 +3031,8 @@ End Sub
 '---------------------------------------------------------------------------------------
 '
 Public Sub sequentialBubbleAnimation()
+
+' NOTE: now replaced by updateDisplayFromIconCollection
  
     Dim showsmall As Boolean: showsmall = False
     Dim useloop As Integer: useloop = 0

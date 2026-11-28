@@ -51,9 +51,16 @@ Private Sub IDockRenderer_BeginFrame()
     
 End Sub
 
-Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon)
+'---------------------------------------------------------------------------------------
+' Procedure : IDockRenderer_DrawIcon
+' Author    : beededea
+' Date      : 28/11/2026
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, showSmall As Boolean)
 
-    ' Actual GDI+ drawing
+    On Error GoTo IDockRenderer_DrawIcon_Error
 
     If Not mFrameActive Then Exit Sub
     
@@ -63,15 +70,31 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon)
 '    Debug.Print "Position: "; Icon.X; ","; Icon.Y
 '    Debug.Print "Size: "; Icon.Width; "x"; Icon.Height
 
-    ' 1. Retrieve the appropriate cached image.
-    ' 2. Obtain its GDI+ image handle.
-    ' 3. Draw using the icon's current properties.
-        
-    ' Destination:
-    ' Icon.X
-    ' Icon.Y
-    ' Icon.Width
-    ' Icon.Height
+    ' display the icon in the dock
+    If showSmall = True Then ' display the small size icon or the red X if icon missing
+        Call updateDisplayUsingSmallIcon(mIconCount)
+    Else
+        If IconIndex = mIconCount Then
+            Call updateDisplayUsingLargeIcon(True, mIconCount)
+        Else
+            Call updateDisplayUsingLargeIcon(False, mIconCount)
+        End If
+    End If
+
+    'now draw the icon text above the selected icon
+    Call drawTextAboveIcon(mIconCount)
+
+    On Error GoTo 0
+    Exit Sub
+
+IDockRenderer_DrawIcon_Error:
+
+    With Err
+         If .Number <> 0 Then
+            MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure IDockRenderer_DrawIcon of Class Module cGDIPlusDockRenderer"
+            Resume Next
+          End If
+    End With
     
 End Sub
 
