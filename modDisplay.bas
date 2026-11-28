@@ -29,14 +29,16 @@ Private lngFormat As Long
 '
 Public Sub updateDisplayFromIconCollection()
 
-    Dim Icon As cwMainIcon
-    
-    Dim showsmall As Boolean: showsmall = False
+    Dim showsmall As Boolean
+    Dim thiskey As String
+    Dim thiskey2 As String
+    Dim textWidth As Integer
+    Dim leftGrpMember As Integer
+    Dim iconCount As Integer
     Dim leftmostResizedIcon As Integer
     Dim rightmostResizedIcon As Integer
-    Dim textWidth As Integer
 
-    On Error GoTo updateDisplayFromIconCollection_Error
+    Dim Icon As cwMainIcon
 
     ' Check that the collection exists.
     If sDockIcons Is Nothing Then Exit Sub
@@ -44,19 +46,19 @@ Public Sub updateDisplayFromIconCollection()
     ' Check that a renderer has been assigned.
     If gDockRenderer Is Nothing Then Exit Sub
 
-    ' Tell the renderer that a new frame is starting.
+    On Error GoTo updateDisplayFromIconCollection_Error
+    
+    ' Tell the renderer that a new frame is starting, clears the whole previously drawn image section and the animation continues
     gDockRenderer.BeginFrame
-
+   
     iconPosLeftPxls = saveStartLeftPxls
 
     If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock
-    
+        
     Call determineDynamicIconRangeToAnimate(leftmostResizedIcon, rightmostResizedIcon)
     
-    ' .61 DAEB 26/04/2021 frmMain.frm size modifier moved to the sequential bump animation
     bumpFactor = 1.2 ' this determines the 'bumpiness' of the transition of switching from one icon to the next
     If usedMenuFlag = False Then ' only recalculate dynamicSizeModifierPxls for the bump animation when the menu has not recently been used
-         ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
         
         ' this is the actual line that does the main animation
         dynamicSizeModifierPxls = ((apiMouse.X) - iconStoreLeftPixels(IconIndex)) / (bumpFactor)
@@ -64,42 +66,34 @@ Public Sub updateDisplayFromIconCollection()
     Else
         usedMenuFlag = False ' the menu causes the mouse to move far away from the icon centre and so icon sizing was massive
     End If
-
-    Dim iconCount As Integer
     
+    'stage 1 * migrate the routines to mdlSdMain below, changed supporting private vars to public and ensure each works.
+    'stage 2 animate using this routine instead of the sequential bubble animation
+    'stage 3 duplicate each routine, modify the usage of global vars to use local icon properties and test
+    'stage 4 comment out the old code
+
+    iconCount = 0
+
     ' Pass every icon to the renderer.
     For Each Icon In sDockIcons
-        
-    ' stage 1 * migrate the routines to mdlSdMain below, changed supporting private vars to public and ensure each works.
-    ' stage 2 animate using this routine instead of the sequential bubble animation
-    ' stage 3 duplicate each routine, modify the usage of global vars to use local icon properties and test
-    ' stage 4 comment out the old code
-    
+
         iconCount = iconCount + 1
-    
-'        ' size all small icons to the left of the main icons, each sized as per small mode, do it just ONCE, all the other icons will take that same size without recalculating
-        If iconCount = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(iconCount, leftmostResizedIcon, showsmall)
-'
-'        ' if the the main icon is icon zero
-'        ' the main fullsize icon
+                    
+        ' size all small icons to the left of the main icons, each sized as per small mode, do it just ONCE, all the other icons will take that same size without recalculating
+        ' If iconCount = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(iconCount, leftmostResizedIcon, showsmall)
+
+        ' test to see if this icon is the main fullsize icon
         Call sizeFullSizeIcon(iconCount, showsmall)
-'
-'        ' the group of icons to the left of the main icon, resized dynamically
+        
+        ' test to see if this icon is within the group of icons immediately to the left of the main icon, resized dynamically
         Call sizeEachResizedIconToLeft(iconCount, leftmostResizedIcon, showsmall)
-'
-'        ' the group of icons to the right of the main icon, resized dynamically
+
+        ' test to see if this icon is within the group of icons to the right of the main icon, resized dynamically
         Call sizeEachResizedIconToRight(iconCount, rightmostResizedIcon, showsmall)
-'
-'        ' small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
+
+        ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
         If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showsmall)
-'
-'        ' display the icon in the dock
-'        If showsmall = True Then ' display the small size icon or the red X if icon missing
-'            Call updateDisplayUsingLargeIcon(True, iconCount) ' display the larger size icon or the
-'        Else
-'            Call updateDisplayUsingLargeIcon(False, iconCount) ' display the larger size icon or the
-'        End If
-'
+               
         ' display the icon in the dock
         If showsmall = True Then ' display the small size icon or the red X if icon missing
             Call updateDisplayUsingSmallIcon(iconCount)
@@ -111,24 +105,23 @@ Public Sub updateDisplayFromIconCollection()
             End If
         End If
 
-'        'now draw the icon text above the selected icon
+        'now draw the icon text above the selected icon
         Call drawTextAboveIcon(iconCount, textWidth)
-
-        'gDockRenderer.DrawIcon Icon
         
-        iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
+        ' store the icon current position in the array
+        Call storeCurrentIconPositions(iconCount)
 
-    Next Icon
-    
-    ' .nn Changed or added as part of the drag and drop functionality
-    ' 12/05/2021 .nn DAEB Displays a copy of the icon that is being dragged at the cursor position when a drag from the dock is underway.
+        iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
+   
+    Next ' iconCount
+
+    ' Displays a copy of the icon that is being dragged at the cursor position when a drag from the dock is underway.
     If dragFromDockOperating = True Then
         updateDisplayFromIconClass dragImageToDisplayKey, (apiMouse.X - iconSizeLargePxls / 2), (apiMouse.Y - iconSizeLargePxls / 2), (iconSizeLargePxls * 0.75), (iconSizeLargePxls * 0.75), 5, selectedIconIndex
     End If
-
-    'gDockRenderer.DrawIcon
     
-    
+    gDockRenderer.DrawIcon
+        
     ' Tell the renderer that the frame is complete.
     gDockRenderer.EndFrame
 
@@ -899,3 +892,40 @@ updateScreenUsingGDIPBitmap_Error:
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure updateScreenUsingGDIPBitmap of Form dock"
 
 End Sub
+
+
+
+
+'---------------------------------------------------------------------------------------
+' Procedure : storeCurrentIconPositions
+' Author    : beededea
+' Date      : 19/07/2025
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Public Sub storeCurrentIconPositions(ByVal thisPosition As Integer)
+           
+   On Error GoTo storeCurrentIconPositions_Error
+
+    iconStoreLeftPixels(thisPosition) = Int(iconPosLeftPxls)
+    
+    'iconStoreRightPixels(thisPosition) = sDockIcons(CStr(thisPosition)).X + sDockIcons(CStr(thisPosition)).Width ' test
+    iconStoreRightPixels(thisPosition) = Int(iconStoreLeftPixels(thisPosition) + iconWidthPxls) ' 01/06/2021 DAEB frmMain.frm Added to capture the right X co-ords of each icon
+    
+    If thisPosition = 0 Or thisPosition > sDockIcons.Count Then Exit Sub
+        
+    sDockIcons(thisPosition).X = Int(iconPosLeftPxls) ' new positioning code
+    sDockIcons(thisPosition).Y = Int(iconCurrentTopPxls) ' new positioning code
+    sDockIcons(thisPosition).Width = Int(iconWidthPxls) ' new positioning code
+    sDockIcons(thisPosition).Height = Int(iconHeightPxls) ' new positioning code
+    sDockIcons(thisPosition).IconIndex = Int(thisPosition) ' new positioning code
+
+   On Error GoTo 0
+   Exit Sub
+
+storeCurrentIconPositions_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure storeCurrentIconPositions of Form dock " & thisPosition & " count " & sDockIcons.Count & " ubound " & UBound(iconStoreLeftPixels)
+    
+End Sub
+

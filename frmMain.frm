@@ -3030,7 +3030,7 @@ End Sub
 '             This routine simply takes those stored positions and then animates them sequentially from a to z
 '---------------------------------------------------------------------------------------
 '
-Private Sub sequentialBubbleAnimation()
+Public Sub sequentialBubbleAnimation()
  
     Dim showsmall As Boolean: showsmall = False
     Dim useloop As Integer: useloop = 0
@@ -3066,7 +3066,6 @@ Private Sub sequentialBubbleAnimation()
         usedMenuFlag = False ' the menu causes the mouse to move far away from the icon centre and so icon sizing was massive
     End If
             
-            
     'Dim Icon As cwMainIcon
     
     ' resize all the icons as we run through each in the loop, display them just before the end of the loop
@@ -3077,23 +3076,20 @@ Private Sub sequentialBubbleAnimation()
 '    For Each Icon In sDockIcons
 '
 '        useloop = useloop + 1
-        
-        'Call sizeDockPositionZero(useloop, showsmall) ' no need to run this so commented out
-            
+                    
         ' size all small icons to the left of the main icons, each sized as per small mode, do it just ONCE, all the other icons will take that same size without recalculating
-        If useloop = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(useloop, leftmostResizedIcon, showsmall)
+        ' If useloop = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(useloop, leftmostResizedIcon, showsmall)
 
-        ' if the the main icon is icon zero
-        ' the main fullsize icon
+        ' test to see if this icon is the main fullsize icon
         Call sizeFullSizeIcon(useloop, showsmall)
         
-        ' the group of icons to the left of the main icon, resized dynamically
+        ' test to see if this icon is within the group of icons immediately to the left of the main icon, resized dynamically
         Call sizeEachResizedIconToLeft(useloop, leftmostResizedIcon, showsmall)
 
-        ' the group of icons to the right of the main icon, resized dynamically
+        ' test to see if this icon is within the group of icons to the right of the main icon, resized dynamically
         Call sizeEachResizedIconToRight(useloop, rightmostResizedIcon, showsmall)
 
-        ' small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
+        ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
         If useloop = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(useloop, rightmostResizedIcon, showsmall)
                
         ' display the icon in the dock
@@ -3115,7 +3111,7 @@ Private Sub sequentialBubbleAnimation()
 
         iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
    
-    Next
+    Next 'useloop
 
     ' .nn Changed or added as part of the drag and drop functionality
     ' 12/05/2021 .nn DAEB Displays a copy of the icon that is being dragged at the cursor position when a drag from the dock is underway.
@@ -3126,9 +3122,6 @@ Private Sub sequentialBubbleAnimation()
     Call updateScreenUsingGDIPBitmap
     
 '    If debugflg = 1 Then
-
-
-
 
 '    If tmrWriteCache.Enabled = True Then DrawTheText "tmrWriteCache " & gblRecordsToCommit
 '       DrawTheText "animateTimer.Enabled " & animateTimer.Enabled, 200, 50, 300, rDFontName, Val(Abs(rDFontSize))
@@ -3144,39 +3137,6 @@ sequentialBubbleAnimation_Error:
 End Sub
 
 
-
-'---------------------------------------------------------------------------------------
-' Procedure : storeCurrentIconPositions
-' Author    : beededea
-' Date      : 19/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
-'
-Private Sub storeCurrentIconPositions(ByVal thisPosition As Integer)
-           
-   On Error GoTo storeCurrentIconPositions_Error
-
-    iconStoreLeftPixels(thisPosition) = Int(iconPosLeftPxls)
-    
-    'iconStoreRightPixels(thisPosition) = sDockIcons(CStr(thisPosition)).X + sDockIcons(CStr(thisPosition)).Width ' test
-    iconStoreRightPixels(thisPosition) = Int(iconStoreLeftPixels(thisPosition) + iconWidthPxls) ' 01/06/2021 DAEB frmMain.frm Added to capture the right X co-ords of each icon
-    
-    If thisPosition = 0 Or thisPosition > sDockIcons.Count Then Exit Sub
-        
-    sDockIcons(thisPosition).X = Int(iconPosLeftPxls) ' new positioning code
-    sDockIcons(thisPosition).Y = Int(iconCurrentTopPxls) ' new positioning code
-    sDockIcons(thisPosition).Width = Int(iconWidthPxls) ' new positioning code
-    sDockIcons(thisPosition).Height = Int(iconHeightPxls) ' new positioning code
-    sDockIcons(thisPosition).IconIndex = Int(thisPosition) ' new positioning code
-
-   On Error GoTo 0
-   Exit Sub
-
-storeCurrentIconPositions_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure storeCurrentIconPositions of Form dock " & thisPosition & " count " & sDockIcons.Count & " ubound " & UBound(iconStoreLeftPixels)
-    
-End Sub
 
 ''---------------------------------------------------------------------------------------
 '' Procedure : sizeDockPositionZero
@@ -7775,8 +7735,8 @@ Private Sub selectBubbleType(ByVal animationType As Integer)
 
     Select Case animationType
         Case 1
-            Call sequentialBubbleAnimation ' the main animation
-            'Call updateDisplayFromIconCollection
+            'Call sequentialBubbleAnimation ' the main animation
+            Call updateDisplayFromIconCollection
         Case 2
             Call drawDockByCursorEntryPosition ' only when dockJustEntered = True
         Case 3
