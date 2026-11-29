@@ -3021,7 +3021,7 @@ End Sub
 'End Function
 
 '---------------------------------------------------------------------------------------
-' Procedure : sequentialBubbleAnimation
+' Procedure : sequentialBubbleAnimation - replaced by updateDisplayFromIconCollection
 ' Author    : beededea
 ' Date      : 01/05/2020
 ' Purpose   : sequentialBubbleAnimation is the main animator. It places the icons from left to right, storing the icon

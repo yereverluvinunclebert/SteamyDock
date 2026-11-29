@@ -31,23 +31,38 @@ Private mIconCount As Long
 
 Private mFrameActive As Boolean
 
+'---------------------------------------------------------------------------------------
+' Procedure : IDockRenderer_BeginFrame
+' Author    : beededea
+' Date      : 29/11/2026
+' Purpose   : GDI+ initialisation creating a bitmap in memory that our VB6/GDIP application writes to directly. Called each animation interval. This is the entire drawing area for everything.
+'---------------------------------------------------------------------------------------
+'
 Private Sub IDockRenderer_BeginFrame()
-    ' GDI+ initialisation
-    
+
+   On Error GoTo IDockRenderer_BeginFrame_Error
+
     If mFrameActive Then Exit Sub
     
     mIconCount = 0
 
 '    Debug.Print "----- BEGIN FRAME -----"
+        
+    ' 1. create a device independent bitmap (the backbuffer) and return a handle, hBmpMemory, providing it a handle to device context allocated memory previously created with CreateCompatibleDC,
+    '     providing size information and setting any attributes to the new bitmap
+    ' 2. Make the device context dcMemory use the bitmap (obtain the GDI+ graphics context)
+    ' 3. Create a GDIP graphic object and provide a pointer 'gdipFullScreenBitmap' using a handle to the bitmap graphic section assigned to the device context
     
-    ' 1. Obtain the backbuffer.
-    ' 2. Create or obtain the GDI+ graphics context.
-    ' 3. Clear the backbuffer to transparent.
-    
-    ' creating a bitmap in memory that our VB6/GDIP application writes to directly. Called each animation interval. This is the entire drawing area for everything.
     Call createNewGDIPBitmap
 
     mFrameActive = True
+
+   On Error GoTo 0
+   Exit Sub
+
+IDockRenderer_BeginFrame_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure IDockRenderer_BeginFrame of Class Module cGDIPlusDockRenderer"
     
 End Sub
 
