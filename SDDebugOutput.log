@@ -23894,3 +23894,23 @@
 2026-11-28 16:14:47.407 ******************************
 2026-11-28 16:14:47.407 % SteamyDock startup complete.
 2026-11-28 16:14:47.407 ******************************
+2026-11-28 23:40:34.163 *****************************
+2026-11-28 23:40:34.253 % SteamyDock program started.
+2026-11-28 23:40:34.253 *****************************
+2026-11-28 23:40:34.523 % sub setUserHotKey
+2026-11-28 23:40:34.523 % func monitorProperties
+2026-11-28 23:40:34.524 % sub resolveVB6SizeBug
+2026-11-28 23:40:34.526 % sub setLocalConfigurationVars
+2026-11-28 23:40:34.528 % sub initialiseGDIPStartup
+2026-11-28 23:40:34.529 % sub createIconDictionaryCollections
+2026-11-28 23:40:34.530 % sub prepareArraysAndCollections
+2026-11-28 23:40:38.357 % sub createGDIStructures
+2026-11-28 23:40:38.358 % sub showSplashScreen
+2026-11-28 23:40:38.481 % sub createNewGDIPBitmap
+2026-11-28 23:40:38.482 % sub setAutoHide
+2026-11-28 23:40:38.482 % sub setWindowCharacteristics
+2026-11-28 23:40:38.501 % sub setUpProcessTimers
+2026-11-28 23:41:59.425 ******************************
+2026-11-28 23:41:59.425 % SteamyDock startup complete.
+2026-11-28 23:41:59.425 ******************************
+2026-11-28 23:42:08.829 Written settings to file - Done. 86 records, last run taking 0 seconds 

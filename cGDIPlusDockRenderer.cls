@@ -58,7 +58,7 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, showSmall As Boolean)
+Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As Boolean)
 
     On Error GoTo IDockRenderer_DrawIcon_Error
 
@@ -83,6 +83,12 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, showSmall As Boolea
 
     'now draw the icon text above the selected icon
     Call drawTextAboveIcon(mIconCount)
+    
+    ' pass the values to the icon properties
+    Icon.Height = iconWidthPxls
+    Icon.Width = iconWidthPxls
+    Icon.X = iconPosLeftPxls
+    Icon.Y = iconCurrentTopYPxls
 
     On Error GoTo 0
     Exit Sub

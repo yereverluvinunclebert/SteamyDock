@@ -34,7 +34,7 @@ Option Explicit
 Public Sub BeginFrame()
 End Sub
 
-Public Sub DrawIcon(ByVal Icon As cwMainIcon, showSmall As Boolean)
+Public Sub DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As Boolean)
 End Sub
 
 Public Sub EndFrame()

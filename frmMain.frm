@@ -927,7 +927,7 @@ Private animateStep As Single
 'Private iconHeightPxls As Single
 'Private iconWidthPxls As Single
 'Private iconPosLeftPxls As Single
-'Private iconCurrentTopPxls As Long
+'Private iconCurrentTopYPxls As Long
 'Private iconCurrentBottomPxls As Single ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 'Private screenHorizontalEdge As Single
 
@@ -2712,7 +2712,7 @@ Private Sub startHidingDockTimers()
                 End If
             ElseIf Val(sDAutoHideType) = 1 Then ' slide animation as per Rocketdock
                 ' check whether the dock has been slid out already
-                If iconCurrentTopPxls > (screenHeightPixels) Then
+                If iconCurrentTopYPxls > (screenHeightPixels) Then
                     autoSlideMode = "slidein"
                     autoSlideInTimer.Enabled = True
                     bDrawn = False
@@ -3158,14 +3158,14 @@ End Sub
 '            If dockPosition = vbBottom Then
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
-'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
 '                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                End If
 '            End If
@@ -3175,13 +3175,13 @@ End Sub
 '                ' NOTE: everything is inverted...
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopPxls
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopYPxls
 '                End If
 '            End If
 '
@@ -3216,14 +3216,14 @@ End Sub
 '            If dockPosition = vbBottom Then
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - xAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
-'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
 '                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                End If
 '            End If
@@ -3233,13 +3233,13 @@ End Sub
 '                ' NOTE: everything is inverted...
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier '.nn added the slidein/out
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + xAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopPxls
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopYPxls
 '                End If
 '            End If
 '
@@ -3283,21 +3283,21 @@ End Sub
 '
 '            If dockPosition = vbBottom Then
 '               If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) + xAxisModifier '.nn
+'                   iconCurrentTopYPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) + xAxisModifier '.nn
 '               ElseIf autoSlideMode = "slidein" Then
-'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) - xAxisModifier '.nn
+'                   iconCurrentTopYPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) - xAxisModifier '.nn
 '               Else
-'                   iconCurrentTopPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) '.nn
+'                   iconCurrentTopYPxls = (dockDrawingYPositionPxls + dynamicSizeModifierPxls) '.nn
 '               End If
 '            End If
 '
-'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '                Else
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls
 '                End If
 '            End If
 '
@@ -3309,7 +3309,7 @@ End Sub
 '
 '            If iconHeightPxls < iconSizeSmallPxls Then
 '                iconHeightPxls = iconSizeSmallPxls
-'                iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+'                iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
 '            End If
 '            iconWidthPxls = iconHeightPxls
 '
@@ -3349,31 +3349,31 @@ End Sub
 '            If dockPosition = vbBottom Then
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls + xAxisModifier
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls + xAxisModifier
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls - xAxisModifier
 '                Else
-'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls
 '                End If
 '
 '                If selectedIconIndex = IconIndex Then
-'                    iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
+'                    iconCurrentTopYPxls = iconCurrentTopYPxls - bounceHeight
 '                End If
 '            End If
 '
-'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
 '
 '                ' the slidein/out
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '                Else
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls
 '                End If
 '
-'                If selectedIconIndex = IconIndex Then iconCurrentTopPxls = dockDrawingYPositionPxls + bounceHeight
+'                If selectedIconIndex = IconIndex Then iconCurrentTopYPxls = dockDrawingYPositionPxls + bounceHeight
 '            End If
 '
 '            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeLargePxls
@@ -3387,7 +3387,7 @@ End Sub
 '            'sIcon.IconIndex = useloop
 ''            sIcon.Height = iconSizeLargePxls
 ''            sIcon.Width = iconSizeLargePxls
-''            sIcon.Y = iconCurrentTopPxls
+''            sIcon.Y = iconCurrentTopYPxls
 '
 '            expandedDockWidth = expandedDockWidth + (iconWidthPxls)
 '    End If
@@ -3419,25 +3419,25 @@ End Sub
 '        If dockPosition = vbBottom Then
 '
 '            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) + xAxisModifier
+'                iconCurrentTopYPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) + xAxisModifier
 '            ElseIf autoSlideMode = "slidein" Then
-'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) - xAxisModifier
+'                iconCurrentTopYPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls)) - xAxisModifier
 '            Else
-'                ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-'                iconCurrentTopPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls))
+'                ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+'                iconCurrentTopYPxls = (dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls + dynamicSizeModifierPxls))
 '            End If
-'            'If selectedIconIndex = iconIndex + 1 Then iconCurrentTopPxls = iconCurrentTopPxls - bounceHeight
+'            'If selectedIconIndex = iconIndex + 1 Then iconCurrentTopYPxls = iconCurrentTopYPxls - bounceHeight
 '        End If
 '
-'        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
 '
 '            '.nn added the slidein/out
 '            If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
 '            ElseIf autoSlideMode = "slidein" Then
-'                iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '            Else
-'                iconCurrentTopPxls = dockDrawingYPositionPxls
+'                iconCurrentTopYPxls = dockDrawingYPositionPxls
 '            End If
 '        End If
 '
@@ -3474,24 +3474,24 @@ End Sub
 '            If dockPosition = vbBottom Then
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
 '                Else
-'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopPxls now that autoSlideMode is now undefined at startup
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
+'                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
 '                End If
 '            End If
 '
-'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
+'            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
 '
 '                '.nn added the slidein/out
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
 '                ElseIf autoSlideMode = "slidein" Then
-'                    iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+'                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
 '                Else
-'                    iconCurrentTopPxls = dockDrawingYPositionPxls
+'                    iconCurrentTopYPxls = dockDrawingYPositionPxls
 '                End If
 '            End If
 '
@@ -3540,24 +3540,24 @@ Private Sub showThisSmallIcon(ByVal thisIconIndex As Integer)
     
     ' check the recently disabled flag and display the transparent version instead
     If sDockIcons(thisIconIndex).Disabled = 1 Then
-        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 0, thisIconIndex
+        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 0, thisIconIndex
     Else
-        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 2, thisIconIndex
+        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 2, thisIconIndex
     End If
     
     'show cogs above running processes
     If rDShowRunning = "1" Then
         If (sDockIcons(thisIconIndex).ProcessRunning = "True" Or sDockIcons(thisIconIndex).ExplorerRunning = "True") Then
             thiskey = "tinycircleResizedImg128"
-            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
+            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
          End If
     End If
     ' target command validity test flag places a red X on the icon
     If sDockIcons(thisIconIndex).TargetExists = "1" Then
         thiskey = "redxResizedImg64"
-        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
+        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
     End If
 
    On Error GoTo 0
@@ -3602,24 +3602,24 @@ End Sub
 '
 '    ' check the recently disabled flag and display the transparent version instead
 '    If sDockIcons(useloop).Disabled = 1 Then
-'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 0, useloop
+'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 0, useloop
 '    Else
-'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 2, useloop
+'        updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 2, useloop
 '    End If
 '
 '    'show cogs above running processes
 '    If rDShowRunning = "1" Then
 '        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
 '            thiskey = "tinycircleResizedImg128"
-'            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-'            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls), (iconSizeSmallPxls), 4
 '         End If
 '    End If
 '    ' target command validity test flag places a red X on the icon
 '    If sDockIcons(useloop).TargetExists = "1" Then
 '        thiskey = "redxResizedImg64"
-'        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-'        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
+'        If dockPosition = vbBottom Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'        If dockPosition = vbtop Then updateDisplayFromIconClass thiskey, (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3), (iconCurrentTopYPxls + (iconSizeSmallPxls / 5)), (iconSizeSmallPxls / 2), (iconSizeSmallPxls / 2), 4
 '    End If
 '
 '   On Error GoTo 0
@@ -3665,43 +3665,43 @@ End Sub
 '    ' add a 1% opaque background to the expanded image to catch click-throughs, blankresizedImg128 is the key name
 '    'If displayUnderlyingBlank = True Then
 '
-'    updateDisplayFromIconClass "blankresizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconWidthPxls), 4
+'    updateDisplayFromIconClass "blankresizedImg128", (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconWidthPxls), 4
 '
 '    ' Added a faded red background when dragged .56 DAEB 19/04/2021 frmMain.frm Added a faded red background to the current image when the drag and drop is in operation.
 '    If dragToDockOperating = True And useloop = IconIndex Then
-'        updateDisplayFromIconClass "redresizedImg256", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
+'        updateDisplayFromIconClass "redresizedImg256", (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 4
 '    End If
 '
 '    ' show the icon image itself or a brief glimpse of the low res smaller version on a click event
 '    If selectedIconIndex = useloop And blankClickEvent = True Then
-'        updateDisplayFromIconClass "busycogResizedImg128", (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
+'        updateDisplayFromIconClass "busycogResizedImg128", (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 4
 '    Else
 '        ' check the recently disabled flag and display the transparent version instead
 '        If sDockIcons(useloop).Disabled = 1 Then
-'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 1, useloop
+'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 1, useloop
 '        Else
-'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 3, useloop
+'            updateDisplayFromIconClass thiskey, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 3, useloop
 '        End If
 '    End If
 '
 '    ' a small rotating hourglass for 'running' actions ' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
 '    If dragToDockOperating = True And useloop = IconIndex Then
 '        If hourglassimage = vbNullString Then hourglassimage = "hourglass1resizedImg128"
-'        updateDisplayFromIconClass hourglassimage, (iconPosLeftPxls), (iconCurrentTopPxls), (iconWidthPxls), (iconHeightPxls), 4
+'        updateDisplayFromIconClass hourglassimage, (iconPosLeftPxls), (iconCurrentTopYPxls), (iconWidthPxls), (iconHeightPxls), 4
 '    End If
 '
 '    ' add the small white cog to indicate a running process
 '    If rDShowRunning = "1" Then
 '        If (sDockIcons(useloop).ProcessRunning = "True" Or sDockIcons(useloop).ExplorerRunning = "True") Then
-'            If dockPosition = vbBottom Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls), (iconHeightPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-'            If dockPosition = vbtop Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 2)), (iconWidthPxls), (iconHeightPxls), 4
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeLargePxls / 5)), (iconWidthPxls), (iconHeightPxls), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass "tinycircleResizedImg128", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopYPxls + (iconSizeLargePxls / 2)), (iconWidthPxls), (iconHeightPxls), 4
 '        End If
 '    End If
 '
 '    ' add a red X for invalid command ' .87 DAEB 08/12/2022 frmMain.frm Target command validity flag places a red X on the icon
 '    If sDockIcons(useloop).TargetExists = "1" Then ' redxResizedImg64
-'            If dockPosition = vbBottom Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls - (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-'            If dockPosition = vbtop Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopPxls + (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4
+'            If dockPosition = vbBottom Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopYPxls - (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+'            If dockPosition = vbtop Then updateDisplayFromIconClass "redxResizedImg64", (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3), (iconCurrentTopYPxls + (iconSizeLargePxls / 5)), (iconWidthPxls / 2), (iconHeightPxls / 2), 4
 '    End If
 '
 '   On Error GoTo 0
@@ -3732,7 +3732,7 @@ End Sub
 '                If Not sDockIcons(useloop).Title = "Separator" Then
 '                    textWidth = iconSizeLargePxls
 '                    If dockPosition = vbtop Then
-'                        DrawTheText sDockIcons(useloop).Title, iconCurrentTopPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+'                        DrawTheText sDockIcons(useloop).Title, iconCurrentTopYPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
 '                    ElseIf dockPosition = vbBottom Then
 '                        ' puts the text 10% +10 px above the icon
 '                        DrawTheText sDockIcons(useloop).Title, dockDrawingYPositionPxls - ((iconSizeLargePxls / 10) + 40), iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
@@ -3888,11 +3888,11 @@ Private Sub sizeAndShowSingleMainIconToLeftByCEP(ByVal thisIconIndex As Integer,
         iconWidthPxls = iconSizeLargePxls
             
         If dockPosition = vbBottom Then
-            iconCurrentTopPxls = dockDrawingYPositionPxls
+            iconCurrentTopYPxls = dockDrawingYPositionPxls
         End If
 
         If dockPosition = vbtop Then
-           iconCurrentTopPxls = dockDrawingYPositionPxls
+           iconCurrentTopYPxls = dockDrawingYPositionPxls
         End If
 
          ' new positioning code
@@ -3940,11 +3940,11 @@ Private Sub sizeAndShowSingleMainIconToRightByCEP(ByVal thisIconIndex As Integer
         rightIconWidthPxls = iconWidthPxls
          
         If dockPosition = vbBottom Then
-            iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls) '.nn removal of dynamicSizeModifierPxls
+            iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeSmallPxls) '.nn removal of dynamicSizeModifierPxls
         End If
 
-        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopPxls
-            iconCurrentTopPxls = dockDrawingYPositionPxls
+        If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
+            iconCurrentTopYPxls = dockDrawingYPositionPxls
         End If
         
          ' new positioning code
@@ -4005,7 +4005,7 @@ Private Sub sizeAndShowSmallIconsToLeftByCEP(ByVal thisIconIndex As Integer, ByR
             
 '            iconStoreLeftPixels(leftLoop) = iconPosLeftPxls ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
 '            iconStoreRightPixels(leftLoop) = iconStoreLeftPixels(leftLoop) + iconWidthPxls ' 01/06/2021 DAEB frmMain.frm Added to capture the right X co-ords of each icon             ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
-'            iconStoreTopPixels(leftLoop) = iconCurrentTopPxls ' 01/06/2021 DAEB frmMain.frm Added to capture the top Y co-ords of each icon
+'            iconStoreTopPixels(leftLoop) = iconCurrentTopYPxls ' 01/06/2021 DAEB frmMain.frm Added to capture the top Y co-ords of each icon
 
             Call storeCurrentIconPositions(leftLoop)
 
@@ -4080,13 +4080,13 @@ Private Sub drawTheLabel(ByVal iconIndexToShow As Single)
 
     If rDHideLabels = "0" Then
         Dim textToDisplay As String
-        textToDisplay = iconCurrentTopPxls
+        textToDisplay = iconCurrentTopYPxls
         
         If Not sDockIcons.Item(CStr(iconIndexToShow)).Title = "Separator" Then
             textWidth = iconSizeLargePxls
             If dockPosition = vbtop Then
-                'DrawTheText textToDisplay, iconCurrentTopPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
-                DrawTheText sDockIcons.Item(CStr(iconIndexToShow)).Title, iconCurrentTopPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+                'DrawTheText textToDisplay, iconCurrentTopYPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+                DrawTheText sDockIcons.Item(CStr(iconIndexToShow)).Title, iconCurrentTopYPxls + iconSizeLargePxls, iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
             ElseIf dockPosition = vbBottom Then
                 ' puts the text 10% +10 px above the icon
                 ' .73 DAEB 11/05/2021 frmMain.frm  sngBottom renamed to screenHorizontalEdge
@@ -5429,13 +5429,13 @@ Public Sub setTheSmallIconMetrics()
         iconWidthPxls = iconSizeSmallPxls
         
         If dockPosition = vbBottom Then
-            iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+            iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
             iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls
         End If
         
         If dockPosition = vbtop Then
             ' NOTE: everything is inverted...
-            iconCurrentTopPxls = dockDrawingYPositionPxls
+            iconCurrentTopYPxls = dockDrawingYPositionPxls
         End If
 
    On Error GoTo 0
@@ -5479,22 +5479,22 @@ End Sub
 '
 ''                If dockPosition = vbbottom Then
 ''                    If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-''                        iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+''                        iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
 ''                    ElseIf autoSlideMode = "slidein" Then
-''                        iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+''                        iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
 ''                    Else
-''                        iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) '.nn
+''                        iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) '.nn
 ''                    End If
 ''                End If
 ''                If dockPosition = vbtop Then
 ''                    ' .nn
 ''                    If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
-''                        'iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+''                        'iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
 ''                    ElseIf autoSlideMode = "slidein" Then
-''                        iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
-''                        'iconCurrentTopPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+''                        iconCurrentTopYPxls = dockDrawingYPositionPxls - xAxisModifier
+''                        'iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
 ''                    Else
-''                        iconCurrentTopPxls = dockDrawingYPositionPxls - xAxisModifier
+''                        iconCurrentTopYPxls = dockDrawingYPositionPxls - xAxisModifier
 ''                    End If
 ''
 ''                End If
@@ -5513,7 +5513,7 @@ End Sub
 '                iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
 '            Next useloop
 '
-'       DrawTheText "iconCurrentTopPxls " & iconCurrentTopPxls, 440, 50, 300, rDFontName, Val(Abs(rDFontSize))
+'       DrawTheText "iconCurrentTopYPxls " & iconCurrentTopYPxls, 440, 50, 300, rDFontName, Val(Abs(rDFontSize))
 ''       DrawTheText "tmrInsideDockTester.interval " & tmrInsideDockTester.Interval, 460, 50, 300, rDFontName, Val(Abs(rDFontSize))
 '
 '
@@ -5546,11 +5546,11 @@ End Sub
 '            iconWidthPxls = iconSizeLargePxls * animateStep
 '
 '            If dockPosition = vbBottom Then
-'                iconCurrentTopPxls = dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeLargePxls * animateStep)
+'                iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - (iconSizeLargePxls * animateStep)
 '            End If
 '
 '            If selectedIconIndex = iconIndex Then
-'                iconCurrentTopPxls = iconCurrentTopPxls - bounceCounter
+'                iconCurrentTopYPxls = iconCurrentTopYPxls - bounceCounter
 '            End If
 
 
@@ -6824,7 +6824,7 @@ Private Sub autoSlideOutTimer_Timer()
     xAxisModifier = xAxisModifier + (autoSlideOutTimerCount * autoSlideGranularity)
     
     ' check whether the sliding dock is below the level of the screen
-    If iconCurrentTopPxls - 10 > (screenHeightPixels) Then ' the extra 10 pixels is to ensure the theme is off screen too
+    If iconCurrentTopYPxls - 10 > (screenHeightPixels) Then ' the extra 10 pixels is to ensure the theme is off screen too
         autoSlideOutTimer.Enabled = False
         autoSlideOutTimerCount = 0
         tmrInsideDockTester.Interval = 200 ' return the tmrInsideDockTester interval to normal, may not be necessary here
@@ -6887,8 +6887,8 @@ Private Sub autoSlideInTimer_Timer()
 
     autoSlideGranularity = amountToSlidePxls / rDAutoHideDuration ' set the factor by which the timer should slide out the dock
     
-    If iconCurrentTopPxls < 860 Then ' .nn this is the bug just here
-        iconCurrentTopPxls = 860 '.nn
+    If iconCurrentTopYPxls < 860 Then ' .nn this is the bug just here
+        iconCurrentTopYPxls = 860 '.nn
         autoSlideInTimer.Enabled = False
         autoSlideInTimerCount = 0
         tmrInsideDockTester.Interval = 200 ' return the tmrInsideDockTester interval to normal, may not be necessary here

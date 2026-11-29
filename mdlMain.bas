@@ -649,7 +649,7 @@ Public dockDrawingYPositionPxls As Single
 Public xAxisModifier As Integer
 Public yAxisModifier As Integer
 Public iconPosLeftPxls As Single
-Public iconCurrentTopPxls As Long
+Public iconCurrentTopYPxls As Long
 Public iconCurrentBottomPxls As Single
 Public screenHorizontalEdge As Single
 Public expandedDockWidth As Long

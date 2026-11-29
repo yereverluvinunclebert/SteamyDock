@@ -27,7 +27,7 @@ Public Sub IDockRenderer_BeginFrame()
 
 End Sub
 
-Public Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, showSmall As Boolean)
+Public Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As Boolean)
 
     mIconCount = mIconCount + 1
 
