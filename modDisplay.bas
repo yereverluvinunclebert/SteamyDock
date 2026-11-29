@@ -85,7 +85,7 @@ Public Sub updateDisplayFromIconCollection()
                 
         ' the routines that follow size the icons one by one
         
-        ' set this icon to that
+        ' set this icon to the icon in the collection (later passed to each subroutine byVal which allows a change to icon properties but not replacement or removal of the icon object)
         Set Icon = sDockIcons(iconCount)
 
         ' test to see if this icon is the main fullsize icon
@@ -98,13 +98,13 @@ Public Sub updateDisplayFromIconCollection()
         Call newSizeEachResizedIconToRight(Icon, iconCount, rightmostResizedIcon, showSmall)
 
         ' test to see if this icon is within the small icons to the right shown in small mode, do it just once, all the other icons will take that same size without recalculating
-        If iconCount = rightmostResizedIcon + 1 Then Call sizeEachSmallIconToRight(iconCount, rightmostResizedIcon, showSmall)
+        If iconCount = rightmostResizedIcon + 1 Then Call newSizeEachSmallIconToRight(Icon, iconCount, rightmostResizedIcon, showSmall)
                 
         ' display the icon in the dock using GDI+
         gDockRenderer.DrawIcon Icon, showSmall
         
         ' store the icon current position in the array
-        Call storeCurrentIconPositions(iconCount)
+        Call newStoreCurrentIconPositions(Icon, iconCount)
 
         iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
    
@@ -695,6 +695,70 @@ sizeEachSmallIconToRight_Error:
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure sizeEachSmallIconToRight of Form dock"
 End Sub
 
+'---------------------------------------------------------------------------------------
+' Procedure : newSizeEachSmallIconToRight
+' Author    : beededea
+' Date      : 19/07/2025
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Public Sub newSizeEachSmallIconToRight(ByVal Icon As cwMainIcon, ByVal useloop As Integer, ByVal rightmostResizedIcon As Integer, ByRef showSmall As Boolean)
+            
+   On Error GoTo newSizeEachSmallIconToRight_Error
+
+        If useloop > rightmostResizedIcon Then 'small icons to the right
+
+            iconHeightPxls = iconSizeSmallPxls
+            iconWidthPxls = iconSizeSmallPxls
+
+            Icon.Height = iconSizeSmallPxls
+            Icon.Width = iconSizeSmallPxls
+
+            If dockPosition = vbBottom Then
+                
+                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+                    Icon.Y = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + xAxisModifier
+                ElseIf autoSlideMode = "slidein" Then
+                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+                    Icon.Y = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - xAxisModifier
+                Else
+                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
+                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
+                    Icon.Y = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls))
+                End If
+            End If
+            
+            If dockPosition = vbtop Then ' .48 DAEB 01/04/2021 frmMain.frm removed the vertical adjustment already applied to iconCurrentTopYPxls
+                
+                '.nn added the slidein/out
+                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then xAxisModifier = 0
+                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+                    Icon.Y = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - xAxisModifier
+                ElseIf autoSlideMode = "slidein" Then
+                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+                    Icon.Y = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + xAxisModifier
+                Else
+                    iconCurrentTopYPxls = dockDrawingYPositionPxls
+                    Icon.Y = dockDrawingYPositionPxls
+                End If
+            End If
+
+            'If dockPosition = vbRight Then iconPosLeftPxls = leftMostIconXPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
+            expandedDockWidth = expandedDockWidth + iconWidthPxls
+            showSmall = True
+        End If
+
+   On Error GoTo 0
+   Exit Sub
+
+newSizeEachSmallIconToRight_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newSizeEachSmallIconToRight of Form dock"
+End Sub
+
+
+
 
 '
 '---------------------------------------------------------------------------------------
@@ -1137,6 +1201,41 @@ Public Sub storeCurrentIconPositions(ByVal thisPosition As Integer)
 storeCurrentIconPositions_Error:
 
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure storeCurrentIconPositions of Form dock " & thisPosition & " count " & sDockIcons.Count & " ubound " & UBound(iconStoreLeftPixels)
+    
+End Sub
+
+
+
+'---------------------------------------------------------------------------------------
+' Procedure : newStoreCurrentIconPositions
+' Author    : beededea
+' Date      : 19/07/2025
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Public Sub newStoreCurrentIconPositions(ByVal Icon As cwMainIcon, ByVal thisPosition As Integer)
+           
+   On Error GoTo newStoreCurrentIconPositions_Error
+
+    iconStoreLeftPixels(thisPosition) = Int(iconPosLeftPxls)
+    
+    'iconStoreRightPixels(thisPosition) = sDockIcons(CStr(thisPosition)).X + sDockIcons(CStr(thisPosition)).Width ' test
+    iconStoreRightPixels(thisPosition) = Int(iconStoreLeftPixels(thisPosition) + iconWidthPxls) ' 01/06/2021 DAEB frmMain.frm Added to capture the right X co-ords of each icon
+    
+    If thisPosition = 0 Or thisPosition > sDockIcons.Count Then Exit Sub
+        
+    Icon.X = Int(iconPosLeftPxls) ' new positioning code
+    Icon.Y = Int(iconCurrentTopYPxls) ' new positioning code
+    Icon.Width = Int(iconWidthPxls) ' new positioning code
+    Icon.Height = Int(iconHeightPxls) ' new positioning code
+    Icon.IconIndex = Int(thisPosition) ' new positioning code
+
+   On Error GoTo 0
+   Exit Sub
+
+newStoreCurrentIconPositions_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newStoreCurrentIconPositions of Form dock " & thisPosition & " count " & sDockIcons.Count & " ubound " & UBound(iconStoreLeftPixels)
     
 End Sub
 
