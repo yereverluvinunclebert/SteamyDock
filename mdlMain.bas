@@ -2915,6 +2915,7 @@ End Function
 
 
 
+
 ' .10 DAEB 01/05/2021 mdlMain.bas huge number of changes as I moved multiple declarations, subs and functions to mdlmain from frmMain.
 '---------------------------------------------------------------------------------------
 ' Procedure : createNewGDIPBitmap
