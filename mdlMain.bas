@@ -646,7 +646,7 @@ Public stopAnimating As Boolean
 Public iconHeightPxls As Single
 Public autoSlideMode As String
 Public dockDrawingYPositionPxls As Single
-Public xAxisModifier As Integer
+'Public yAxisModifier As Integer
 Public yAxisModifier As Integer
 Public iconPosLeftPxls As Single
 Public iconCurrentTopYPxls As Long
