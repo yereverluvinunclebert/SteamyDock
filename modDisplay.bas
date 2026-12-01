@@ -1197,6 +1197,42 @@ drawTextAboveIcon_Error:
 End Sub
 
 '---------------------------------------------------------------------------------------
+' Procedure : newDrawTextAboveIcon
+' Author    : beededea
+' Date      : 19/07/2025
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Public Sub newDrawTextAboveIcon(ByVal Icon As cwMainIcon, ByVal useloop As Integer, Optional ByVal textWidth As Integer)
+   
+   On Error GoTo newDrawTextAboveIcon_Error
+
+        If useloop = IconIndex Then ' this section is located here to ensure the text is above the icon image
+            'now draw the icon text above the selected icon
+            If rDHideLabels = "0" Then
+                If Not Icon.Title = "Separator" Then
+                    textWidth = Icon.Width
+                    If dockPosition = vbtop Then
+                        DrawTheText Icon.Title, Icon.Y + Icon.Width, Icon.X, textWidth, rDFontName, Val(Abs(rDFontSize))
+                    ElseIf dockPosition = vbBottom Then
+                        ' puts the text 10% +10 px above the icon
+                        'DrawTheText Icon.Title, dockDrawingYPositionPxls - ((iconSizeLargePxls / 10) + 40), iconPosLeftPxls, textWidth, rDFontName, Val(Abs(rDFontSize))
+                        DrawTheText Icon.Title, dockDrawingYPositionPxls - ((Icon.Width / 10) + 40), Icon.X, textWidth, rDFontName, Val(Abs(rDFontSize))
+                    End If
+                End If
+            End If
+        End If
+
+   On Error GoTo 0
+   Exit Sub
+
+newDrawTextAboveIcon_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newDrawTextAboveIcon of Form dock"
+
+End Sub
+
+'---------------------------------------------------------------------------------------
 ' Procedure : DrawTheText
 ' Author    : beededea
 ' Date      : 07/04/2020

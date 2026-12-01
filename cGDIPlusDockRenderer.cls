@@ -103,7 +103,7 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As 
     End If
 
     'now draw the icon text above the selected icon
-    Call drawTextAboveIcon(mIconCount)
+    Call newDrawTextAboveIcon(Icon, mIconCount)
     
     On Error GoTo 0
     Exit Sub
