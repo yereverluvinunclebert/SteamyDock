@@ -85,6 +85,12 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As 
 '    Debug.Print "Position: "; Icon.X; ","; Icon.Y
 '    Debug.Print "Size: "; Icon.Width; "x"; Icon.Height
 
+    ' pass the values to the icon properties
+'    Icon.Height = iconWidthPxls
+'    Icon.Width = iconWidthPxls
+'    Icon.X = iconPosLeftPxls
+'    Icon.Y = iconCurrentTopYPxls
+
     ' display the icon in the dock
     If showSmall = True Then ' display the small size icon or the red X if icon missing
         Call newUpdateDisplayUsingSmallIcon(Icon, mIconCount)
@@ -99,12 +105,6 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As 
     'now draw the icon text above the selected icon
     Call drawTextAboveIcon(mIconCount)
     
-    ' pass the values to the icon properties
-    Icon.Height = iconWidthPxls
-    Icon.Width = iconWidthPxls
-    Icon.X = iconPosLeftPxls
-    Icon.Y = iconCurrentTopYPxls
-
     On Error GoTo 0
     Exit Sub
 

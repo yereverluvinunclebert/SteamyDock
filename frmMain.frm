@@ -3080,6 +3080,7 @@ Public Sub sequentialBubbleAnimation()
 '        useloop = useloop + 1
                     
         ' size all small icons to the left of the main icons, each sized as per small mode, do it just ONCE, all the other icons will take that same size without recalculating
+        ' no need to use this as the size is predetermined
         ' If useloop = iconArrayLowerBound Then Call sizeEachSmallIconToLeft(useloop, leftmostResizedIcon, showsmall)
 
         ' test to see if this icon is the main fullsize icon
@@ -3159,14 +3160,14 @@ End Sub
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then yAxisModifier = 0
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
 '                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
 '                    iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-'                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                End If
 '            End If
 '
@@ -3176,10 +3177,10 @@ End Sub
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then yAxisModifier = 0
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - yAxisModifier '.nn added the slidein/out
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
 '                    iconCurrentTopYPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopYPxls
 '                End If
@@ -3217,14 +3218,14 @@ End Sub
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then yAxisModifier = 0
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) + yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) + yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls)) - yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls + iconSizeLargePxls)) - yAxisModifier ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
 '                    ' .46 DAEB 01/04/2021 frmMain.frm Ensured that there is a line to calculate iconCurrentTopYPxls now that autoSlideMode is now undefined at startup
 '                    iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-'                    iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                End If
 '            End If
 '
@@ -3234,10 +3235,10 @@ End Sub
 '
 '                If autoSlideMode = "slideout" Then 'slideout is the default but if the slider timer is not running then yAxisModifier = 0
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) - yAxisModifier '.nn added the slidein/out
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                ElseIf autoSlideMode = "slidein" Then
 '                    iconCurrentTopYPxls = ((dockDrawingYPositionPxls + iconSizeSmallPxls)) + yAxisModifier
-'                    iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
+'                    ' iconCurrentBottomPxls = ((dockDrawingYPositionPxls)) + yAxisModifier  ' 01/06/2021 DAEB frmMain.frm Added to capture the bottom Y co-ords of each icon
 '                Else
 '                    iconCurrentTopYPxls = dockDrawingYPositionPxls '.48 DAEB 01/04/2021 frmMain.frm  removed the vertical adjustment already applied to iconCurrentTopYPxls
 '                End If
@@ -5430,7 +5431,7 @@ Public Sub setTheSmallIconMetrics()
         
         If dockPosition = vbBottom Then
             iconCurrentTopYPxls = dockDrawingYPositionPxls + iconSizeLargePxls - iconSizeSmallPxls
-            iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls
+            ' iconCurrentBottomPxls = dockDrawingYPositionPxls + iconSizeLargePxls
         End If
         
         If dockPosition = vbtop Then
