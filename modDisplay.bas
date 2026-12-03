@@ -23,8 +23,9 @@ Private lngFormat As Long
 ' Procedure : updateDisplayFromIconCollection
 ' Author    : beededea
 ' Date      : 05/11/2026
-' Purpose   : updateDisplayFromIconCollection is the main animator. Using GDI+ it places the icons from left to
-'             right, the previous drawDockByCursorEntryPosition places all the icons according to the position
+' Purpose   : updateDisplayFromIconCollection is the main animator. Called by a fast timer it sizes and positions the
+'             icons for animation ultimately using GDI+ to select the correct icon image (small/large and transparent/opaque)
+'             placing the icons from left to right, the previous drawDockByCursorEntryPosition places all the icons according to the position
 '             they find themselves in when the cursor enters the dock.
 '             This routine simply takes those stored positions and then animates them sequentially from a to z
 '---------------------------------------------------------------------------------------
@@ -53,7 +54,7 @@ Public Sub updateDisplayFromIconCollection()
     ' Tell the renderer that a new frame is starting, clears the whole previously drawn image section and the animation continues
     gDockRenderer.BeginFrame
    
-    iconPosLeftPxls = saveStartLeftPxls
+    'iconPosLeftPxls = saveStartLeftPxls
 
     'draw the theme or skin behind the icons
     If rDtheme <> vbNullString And rDtheme <> "Blank" Then Call applyThemeSkinToDock
@@ -72,8 +73,9 @@ Public Sub updateDisplayFromIconCollection()
     
     'stage 1 * migrate the routines to mdlSdMain below, changed supporting private vars to public and ensure each works.
     'stage 2 * animate using this routine instead of the sequential bubble animation
-    'stage 3 wip duplicate each routine, modify the usage of global vars to use local icon properties and test
-    'stage 4 comment out the old code
+    'stage 3 * duplicate each routine, modify the usage of global vars to use local icon properties and test
+    'stage 4 wip move the positioning code out of the GDI+ routines
+    'stage 5 comment out the old code
 
     iconCount = 0
 
@@ -109,7 +111,7 @@ Public Sub updateDisplayFromIconCollection()
         ' store the icon current position in the array
         Call newStoreCurrentIconPositions(Icon, iconCount)
 
-        iconPosLeftPxls = iconPosLeftPxls + iconWidthPxls
+        iconPosLeftPxls = Icon.X + Icon.Width
    
     Next ' iconCount
 
@@ -118,6 +120,11 @@ Public Sub updateDisplayFromIconCollection()
         updateDisplayFromIconClass dragImageToDisplayKey, (apiMouse.X - iconSizeLargePxls / 2), (apiMouse.Y - iconSizeLargePxls / 2), (iconSizeLargePxls * 0.75), (iconSizeLargePxls * 0.75), 5, selectedIconIndex
     End If
     
+            
+'    If IsUserAnAdmin() = 1 Then
+'        DrawTheText "Administrator Mode ", dockDrawingYPositionPxls, leftMostIconXPositionPxls - 100, 300, rDFontName, Val(Abs(rDFontSize))
+'    End If
+        
     ' Tell the renderer that the frame is complete.
     gDockRenderer.EndFrame
 
@@ -836,79 +843,6 @@ End Sub
 
 
 
-'
-'---------------------------------------------------------------------------------------
-' Procedure : newUpdateDisplayUsingSmallIcon
-' Author    : beededea
-' Date      : 27/07/2025
-' Purpose   :
-'---------------------------------------------------------------------------------------
-'
-Public Sub newUpdateDisplayUsingSmallIcon(ByVal Icon As cwMainIcon, Optional ByVal iconCount As Integer)
-    Dim thiskey As String: thiskey = ""
-    Dim thisDisabled As String: thisDisabled = ""
-    
-    On Error GoTo newUpdateDisplayUsingSmallIcon_Error
-        
-    ' next line is a temporary bug fix to issue where the scripting dictionary allows for a iconCount value of 0 resulting in a malformed key but Cristian Buse'
-    ' dictionary replacement does not allow it as it based upon arrays. I don't want to alter the calling code  as that had unforessen effects
-    ' so, for the moment a workaround.
-    
-    If iconCount = 0 Then Exit Sub
-    
-    ' check the recently disabled flag and display the transparent version instead
-    If Icon.Disabled = 1 Then
-        newUpdateDisplayFromIconClass Icon, thiskey, 0
-    Else
-        newUpdateDisplayFromIconClass Icon, thiskey, 2
-    End If
-    
-    'show cogs above running processes
-    If rDShowRunning = "1" Then
-        If (Icon.ProcessRunning = "True" Or Icon.ExplorerRunning = "True") Then
-            thiskey = "tinycircleResizedImg128"
-            If dockPosition = vbBottom Then
-                Icon.X = (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls - (iconSizeSmallPxls / 5))
-                Icon.Width = iconSizeSmallPxls
-                Icon.Height = iconSizeSmallPxls
-            End If
-            If dockPosition = vbtop Then
-                Icon.X = (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls - (iconSizeSmallPxls / 5))
-                Icon.Width = iconSizeSmallPxls
-                Icon.Height = iconSizeSmallPxls
-            End If
-            newUpdateDisplayFromIconClass Icon, thiskey, 4
-         End If
-    End If
-    ' target command validity test flag places a red X on the icon
-    If Icon.TargetExists = "1" Then
-        thiskey = "redxResizedImg64"
-        If dockPosition = vbBottom Then
-            Icon.X = (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3)
-            Icon.Y = (iconCurrentTopYPxls - (iconSizeSmallPxls / 5))
-            Icon.Width = (iconSizeSmallPxls / 2)
-            Icon.Height = (iconSizeSmallPxls / 2)
-            '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
-        End If
-        If dockPosition = vbtop Then
-            Icon.X = (iconPosLeftPxls + (iconSizeSmallPxls / 2) - 3)
-            Icon.Y = (iconCurrentTopYPxls + (iconSizeSmallPxls / 5))
-            Icon.Width = (iconSizeSmallPxls / 2)
-            Icon.Height = (iconSizeSmallPxls / 2)
-        End If
-        newUpdateDisplayFromIconClass Icon, thiskey, 4
-    End If
-
-   On Error GoTo 0
-   Exit Sub
-
-newUpdateDisplayUsingSmallIcon_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newUpdateDisplayUsingSmallIcon of Form dock"
-End Sub
-
 
 
 '
@@ -963,6 +897,76 @@ End Sub
 
 
 
+'
+'---------------------------------------------------------------------------------------
+' Procedure : newUpdateDisplayUsingSmallIcon
+' Author    : beededea
+' Date      : 27/07/2025
+' Purpose   :
+'---------------------------------------------------------------------------------------
+'
+Public Sub newUpdateDisplayUsingSmallIcon(ByVal Icon As cwMainIcon)
+    Dim thiskey As String
+    Dim ancillaryIconX As Long
+    Dim ancillaryIconY As Long
+    Dim ancillaryIconWidth As Long
+    Dim ancillaryIconHeight As Long
+    
+    On Error GoTo newUpdateDisplayUsingSmallIcon_Error
+
+    ' check the recently disabled flag and display the transparent version instead
+    If Icon.Disabled = 1 Then
+        newUpdateDisplayFromIconClass Icon, thiskey, 0
+    Else
+        newUpdateDisplayFromIconClass Icon, thiskey, 2
+    End If
+    
+    'show cogs above running processes
+    If rDShowRunning = "1" Then
+        If (Icon.ProcessRunning = "True" Or Icon.ExplorerRunning = "True") Then
+            thiskey = "tinycircleResizedImg128"
+            If dockPosition = vbBottom Then
+                ancillaryIconX = (Icon.X + (Icon.Width / 2) - 3)
+                ancillaryIconY = (Icon.Height - (Icon.Height / 5))
+                ancillaryIconWidth = Icon.Width
+                ancillaryIconHeight = Icon.Height
+            End If
+            If dockPosition = vbtop Then
+                ancillaryIconX = (Icon.X + (Icon.Width / 2) - 3)
+                ancillaryIconY = (Icon.Height - (Icon.Height / 5))
+                ancillaryIconWidth = Icon.Width
+                ancillaryIconHeight = Icon.Height
+            End If
+            newUpdateDisplayFromAncilliaryCollection thiskey, ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+         End If
+    End If
+    ' target command validity test flag places a red X on the icon
+    If Icon.TargetExists = "1" Then
+        thiskey = "redxResizedImg64"
+        If dockPosition = vbBottom Then
+            ancillaryIconX = (Icon.X + (Icon.Width / 2) - 3)
+            ancillaryIconY = (Icon.Height - (Icon.Height / 5))
+            ancillaryIconWidth = (Icon.Width / 2)
+            ancillaryIconHeight = (Icon.Height / 2)
+            '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+        End If
+        If dockPosition = vbtop Then
+            ancillaryIconX = (Icon.X + (Icon.Width / 2) - 3)
+            ancillaryIconY = (Icon.Height + (Icon.Height / 5))
+            ancillaryIconWidth = (Icon.Width / 2)
+            ancillaryIconHeight = (Icon.Height / 2)
+        End If
+        newUpdateDisplayFromAncilliaryCollection thiskey, ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+    End If
+
+   On Error GoTo 0
+   Exit Sub
+
+newUpdateDisplayUsingSmallIcon_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure newUpdateDisplayUsingSmallIcon of Form dock"
+End Sub
+
 
 '---------------------------------------------------------------------------------------
 ' Procedure : newUpdateDisplayUsingLargeIcon
@@ -971,76 +975,78 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 '
-Public Sub newUpdateDisplayUsingLargeIcon(ByVal Icon As cwMainIcon, ByVal displayUnderlyingBlank As Boolean, Optional ByVal useloop As Integer, Optional ByVal thisIconXOffset As Integer)
-    Dim thiskey As String: thiskey = ""
-    ' Dim stringKeyValue As String
+Public Sub newUpdateDisplayUsingLargeIcon(ByVal Icon As cwMainIcon, ByVal displayUnderlyingBlank As Boolean, Optional ByVal useloop As Integer)
+    Dim thiskey As String
+    Dim ancillaryIconX As Long
+    Dim ancillaryIconY As Long
+    Dim ancillaryIconWidth As Long
+    Dim ancillaryIconHeight As Long
     
-   On Error GoTo newUpdateDisplayUsingLargeIcon_Error
-   
-   'If useloop = 0 Then Exit Sub
-   
-    ' stringKeyValue =  CStr(useloop)
+    On Error GoTo newUpdateDisplayUsingLargeIcon_Error
 
-    If thisIconXOffset <> 0 Then
-        iconPosLeftPxls = iconPosLeftPxls - (thisIconXOffset / 5)
-        'Icon.X = iconPosLeftPxls
-    End If
-    
-    '   check the recently disabled flag and display the transparent version instead
-'    If icon.Disabled = 1 Then
-'        thiskey = dictionaryLocationArray(useloop) & "TransparentImg" & LTrim$(Str$(iconSizeLargePxls))
-'    Else
-'        thiskey = dictionaryLocationArray(useloop) & "ResizedImg" & LTrim$(Str$(iconSizeLargePxls))
+'    If thisIconXOffset <> 0 Then
+'        Icon.x = iconPosLeftPxls - (thisIconXOffset / 5)
+'        'Icon.X = iconPosLeftPxls
 '    End If
-        
-    ' add a 1% opaque background to the expanded image to catch click-throughs, blankresizedImg128 is the key name
-    'If displayUnderlyingBlank = True Then
+'    If Icon.X = 0 Then
+'        Icon.X = Int(iconPosLeftPxls) ' default positioning code used for updates below
+'        Icon.Y = Int(iconCurrentTopYPxls)
+'        Icon.Width = Int(iconWidthPxls)
+'        Icon.Height = Int(iconHeightPxls)
+'    End If
     
-    Icon.X = Int(iconPosLeftPxls) ' default positioning code used ffor updates below
-    Icon.Y = Int(iconCurrentTopYPxls)
-    Icon.Width = Int(iconWidthPxls)
-    Icon.Height = Int(iconHeightPxls)
+    ancillaryIconX = Icon.X
+    ancillaryIconY = Icon.Y
+    ancillaryIconWidth = Icon.Width
+    ancillaryIconHeight = ancillaryIconWidth 'square
     
-    newUpdateDisplayFromIconClass Icon, "blankresizedImg128", 4
+    newUpdateDisplayFromAncilliaryCollection "blankresizedImg128", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
 
     ' Added a faded red background when dragged .56 DAEB 19/04/2021 frmMain.frm Added a faded red background to the current image when the drag and drop is in operation.
     If dragToDockOperating = True And useloop = IconIndex Then
-        newUpdateDisplayFromIconClass Icon, "redresizedImg256", 4
+        newUpdateDisplayFromAncilliaryCollection "redresizedImg256", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
     End If
     
-    ' show the icon image itself or a brief glimpse of the low res smaller version on a click event
+    '
     If selectedIconIndex = useloop And blankClickEvent = True Then
-        newUpdateDisplayFromIconClass Icon, "busycogResizedImg128", 4
+        'newUpdateDisplayFromIconClass Icon, "busycogResizedImg128", 4
+        newUpdateDisplayFromAncilliaryCollection "busycogResizedImg128", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
     Else
-        ' check the recently disabled flag and display the transparent version instead
-        If Icon.Disabled = 1 Then
+        ' show the icon image itself or a brief glimpse of the low res smaller version on a click event
+        If Icon.Disabled = 1 Then ' check the recently disabled flag and display the transparent version instead
             newUpdateDisplayFromIconClass Icon, thiskey, 1
         Else
-            newUpdateDisplayFromIconClass Icon, thiskey, 3
+            newUpdateDisplayFromIconClass Icon, thiskey, 3 ' 3 = show the main opaque icon, large
         End If
     End If
                          
     ' a small rotating hourglass for 'running' actions ' .63 DAEB 29/04/2021 frmMain.frm load a small rotating hourglass image into the collection, used to signify running actions
     If dragToDockOperating = True And useloop = IconIndex Then
-        If hourglassimage = vbNullString Then hourglassimage = "hourglass1resizedImg128"
-        newUpdateDisplayFromIconClass Icon, hourglassimage, 4
+        If hourglassimage = vbNullString Then hourglassimage = "hourglass1resizedImg128" ' initial image to start with, others set publically elsewhere in a timer
+        newUpdateDisplayFromAncilliaryCollection hourglassimage, ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
     End If
     
     ' add the small white cog to indicate a running process
     If rDShowRunning = "1" Then
         If (Icon.ProcessRunning = "True" Or Icon.ExplorerRunning = "True") Then
             If dockPosition = vbBottom Then
-                Icon.X = (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls - (iconSizeLargePxls / 5))
+                ancillaryIconX = (Icon.X + (iconSizeLargePxls / 2) - 3)
+                ancillaryIconY = (Icon.Y - (iconSizeLargePxls / 5))
+                ancillaryIconWidth = Icon.Width
+                ancillaryIconHeight = ancillaryIconWidth
                 
-                newUpdateDisplayFromIconClass Icon, "tinycircleResizedImg128", 4  '.69 DAEB 06/05/2021 frmMain.frm Draw the small cog in the right place for the vbtop position
+                newUpdateDisplayFromAncilliaryCollection "tinycircleResizedImg128", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+                
             End If
             
             If dockPosition = vbtop Then
-                Icon.X = (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls + (iconSizeLargePxls / 2))
+                ancillaryIconX = (Icon.X + (iconSizeLargePxls / 2) - 3)
+                ancillaryIconY = (Icon.Y + (iconSizeLargePxls / 2))
+                ancillaryIconWidth = Icon.Width
+                ancillaryIconHeight = ancillaryIconWidth
                 
-                newUpdateDisplayFromIconClass Icon, "tinycircleResizedImg128", 4
+                newUpdateDisplayFromAncilliaryCollection "tinycircleResizedImg128", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+               
             End If
         End If
     End If
@@ -1048,20 +1054,23 @@ Public Sub newUpdateDisplayUsingLargeIcon(ByVal Icon As cwMainIcon, ByVal displa
     ' add a red X for invalid command ' .87 DAEB 08/12/2022 frmMain.frm Target command validity flag places a red X on the icon
     If Icon.TargetExists = "1" Then ' redxResizedImg64
             If dockPosition = vbBottom Then
-                Icon.X = (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls - (iconSizeLargePxls / 5))
-                Icon.Width = (iconWidthPxls / 2)
-                Icon.Height = (iconHeightPxls / 2)
                 
-                newUpdateDisplayFromIconClass Icon, "redxResizedImg64", 4
+                ancillaryIconX = (Icon.X + (iconSizeLargePxls / 2) - 3)
+                ancillaryIconY = (Icon.Y - (iconSizeLargePxls / 5))
+                ancillaryIconWidth = (iconWidthPxls / 2)
+                ancillaryIconHeight = (iconHeightPxls / 2)
+                
+                newUpdateDisplayFromAncilliaryCollection "redxResizedImg64", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+                                
             End If
             If dockPosition = vbtop Then
-                Icon.X = (iconPosLeftPxls + (iconSizeLargePxls / 2) - 3)
-                Icon.Y = (iconCurrentTopYPxls + (iconSizeLargePxls / 5))
-                Icon.Width = (iconWidthPxls / 2)
-                Icon.Height = (iconHeightPxls / 2)
+                ancillaryIconX = (Icon.X + (iconSizeLargePxls / 2) - 3)
+                ancillaryIconY = (Icon.Y + (iconSizeLargePxls / 5))
+                ancillaryIconWidth = (iconWidthPxls / 2)
+                ancillaryIconHeight = (iconHeightPxls / 2)
                 
-                newUpdateDisplayFromIconClass Icon, "redxResizedImg64", 4
+                newUpdateDisplayFromAncilliaryCollection "redxResizedImg64", ancillaryIconX, ancillaryIconY, ancillaryIconWidth, ancillaryIconHeight
+            
             End If
     End If
 
@@ -1588,3 +1597,30 @@ newupdateDisplayFromIconClass_Error:
 
     MsgBox "Key = " & Key & " " & "Error " & Err.Number & " (" & Err.Description & ") in procedure newupdateDisplayFromIconClass of Form dock"
 End Function
+
+'---------------------------------------------------------------------------------------
+' Procedure : newUpdateDisplayFromAncilliaryCollection
+' Author    : beededea
+' Date      : 07/04/2020
+' Purpose   : This utility displays using GDI+, one of several icon images stored in a native collection by position in the collection.
+'             some other images are still stored in a legacy collection via key
+'---------------------------------------------------------------------------------------
+'
+Public Function newUpdateDisplayFromAncilliaryCollection(ByVal Key As String, ByVal Left As Long, ByVal Top As Long, ByVal Width As Long, ByVal Height As Long) As Boolean
+
+    On Error GoTo newUpdateDisplayFromAncilliaryCollection_Error
+        
+    '  load the other non-icon related images from the other older collections that are accessed solely by key and not by position
+    iconBitmap = collAdditionalImages(Key)
+
+    ' draws the GDIP icon bitmap onto the screen bitmap
+    Call GdipDrawImageRectI(gdipFullScreenBitmap, iconBitmap, Left, Top, Width, Height) ' shrinks the bitmap into the image object
+    
+    Exit Function
+
+newUpdateDisplayFromAncilliaryCollection_Error:
+
+    MsgBox "Key = " & Key & " " & "Error " & Err.Number & " (" & Err.Description & ") in procedure newUpdateDisplayFromAncilliaryCollection of Form dock"
+End Function
+
+

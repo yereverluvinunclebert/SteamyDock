@@ -93,7 +93,7 @@ Private Sub IDockRenderer_DrawIcon(ByVal Icon As cwMainIcon, ByVal showSmall As 
 
     ' display the icon in the dock
     If showSmall = True Then ' display the small size icon or the red X if icon missing
-        Call newUpdateDisplayUsingSmallIcon(Icon, mIconCount)
+        Call newUpdateDisplayUsingSmallIcon(Icon)
     Else
         If IconIndex = mIconCount Then
             Call newUpdateDisplayUsingLargeIcon(Icon, True, mIconCount)

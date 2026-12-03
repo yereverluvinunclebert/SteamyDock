@@ -2920,8 +2920,12 @@ Private Sub animateTimer_Timer()
 '        End If
 '    Next useloop
         
-    ' put starting left position back again for the dock background
-    iconPosLeftPxls = leftMostIconXPositionPxls
+    ' put starting left position
+    If sDockIcons(1).X = 0 Then
+        iconPosLeftPxls = leftMostIconXPositionPxls
+    Else
+        iconPosLeftPxls = sDockIcons(1).X
+    End If
     
     ' NOTE:
     ' if it is the first time the dock is entered then it is drawDockByCursorEntryPosition that draws all the icons into the correct location.

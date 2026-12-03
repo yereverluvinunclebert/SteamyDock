@@ -17,8 +17,11 @@ Tasks TBD
 
 o Operating using sqlite.dll registered at runtime as per the RC6 DLLs. We have 32/64bit regfree code from V.G. implemented but unused.
 
-o Third stage WIP - convert current animation routines to new method using icon properties, step by step
-        look at the routines for icon placement and see how we move the code out.
+o Third stage WIP -
+        look at the routines for icon placement and see how we move the positioning code out of the GDI+ routines completely.
+       
+        The code to set the initial positions of the dock only needs to run once. From that point the icon postions are stored withn the icon properties
+        so we need to remove that code that reinitialises each animation run and make that occur just once.
 
 o New animations for all the icons
 
@@ -1049,3 +1052,4 @@ o fix bug in killing a matching steamydock process that causes a msgbox to appea
 o moved private sub applyThemeSkinToDock to public module to enable new animation routines
 o added beginframe and endframe to cGDIPlusDockRenderer
 
+o convert current animation routines to new method using icon properties, step by step
