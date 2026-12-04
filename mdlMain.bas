@@ -3647,3 +3647,105 @@ SecureRandomHex64_Error:
 End Function
 
 
+
+
+' Procedure : addTargetProgram
+' Author    : beededea
+' Date      : 30/05/2019
+' Purpose   : open a dialogbox to select a file as the target, normally a binary
+'---------------------------------------------------------------------------------------
+'
+Public Function addTargetProgram(ByVal targetText As String) As String
+    Dim iconPath As String: iconPath = vbNullString
+    Dim dllPath As String: dllPath = vbNullString
+    Dim dialogInitDir As String: dialogInitDir = vbNullString
+    Dim retFileName As String: retFileName = vbNullString
+    Dim retfileTitle As String: retfileTitle = vbNullString
+    Dim sDockletFile As String
+    ' Dim stringKeyValue As String
+    
+    ' stringKeyValue =  CStr(selectedIconIndex)
+        
+    Const x_MaxBuffer = 256
+    
+    'On Error GoTo addTargetProgram_Error
+    If debugflg = 1 Then debugLog "%" & "addTargetProgram"
+    
+    'On Error GoTo l_err1
+    'savLblTarget = txtTarget.Text
+    
+    'On Error Resume Next
+    
+    sDockletFile = sDockIcons(selectedIconIndex).DockletFile
+    
+    ' set the default folder to the existing reference
+    If Not targetText = vbNullString Then
+        If fFExists(targetText) Then
+            ' extract the folder name from the string
+            iconPath = getFolderNameFromPath(targetText)
+            ' set the default folder to the existing reference
+            dialogInitDir = iconPath 'start dir, might be "C:\" or so also
+        ElseIf fDirExists(targetText) Then ' this caters for the entry being just a folder name
+            ' set the default folder to the existing reference
+            dialogInitDir = targetText 'start dir, might be "C:\" or so also
+        Else
+            If defaultDock = 0 Then ' ' .19 DAEB 01/03/2021 rDIConConfigForm.frm Separated the Rocketdock/Steamydock specific actions
+                dialogInitDir = rdAppPath 'start dir, might be "C:\" or so also
+            Else
+                dialogInitDir = sdAppPath 'start dir, might be "C:\" or so also
+            End If
+        End If
+    Else
+    ' .85 DAEB 06/06/2022 rDIConConfig.frm  Second app button should open in the program files folder
+    If fDirExists("c:\program files") Then
+            dialogInitDir = "c:\program files"
+        End If
+    End If
+    
+    If Not sDockletFile = "0" Then
+        If fFExists(sDockletFile) Then
+            ' extract the folder name from the string
+            dllPath = getFolderNameFromPath(sDockletFile)
+            ' set the default folder to the existing reference
+            dialogInitDir = dllPath 'start dir, might be "C:\" or so also
+        ElseIf fDirExists(sDockletFile) Then ' this caters for the entry being just a folder name
+            ' set the default folder to the existing reference
+            dialogInitDir = sDockletFile 'start dir, might be "C:\" or so also
+        Else
+            If defaultDock = 0 Then ' .14 DAEB 27/02/2021 rdIConConfigForm.frm Added default dock check to ensure it works without RD installed
+                dialogInitDir = rdAppPath & "\docklets"  'start dir, might be "C:\" or so also
+            Else
+                dialogInitDir = sdAppPath & "\docklets"  'start dir, might be "C:\" or so also
+            End If
+        End If
+    End If
+    
+  With x_OpenFilename
+'    .hwndOwner = Me.hWnd
+    .hInstance = App.hInstance
+    .lpstrTitle = "Select a File Target for this icon to call"
+    .lpstrInitialDir = dialogInitDir
+    
+    .lpstrFilter = "Text Files" & vbNullChar & "*.txt" & vbNullChar & "All Files" & vbNullChar & "*.*" & vbNullChar & vbNullChar
+    .nFilterIndex = 2
+    
+    .lpstrFile = String$(x_MaxBuffer, 0)
+    .nMaxFile = x_MaxBuffer - 1
+    .lpstrFileTitle = .lpstrFile
+    .nMaxFileTitle = x_MaxBuffer - 1
+    .lStructSize = Len(x_OpenFilename)
+  End With
+
+  Call getFileNameAndTitle(retFileName, retfileTitle) ' retfile will be buffered to 256 bytes
+
+  addTargetProgram = retFileName
+
+   On Error GoTo 0
+   
+   Exit Function
+
+addTargetProgram_Error:
+
+    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure addTargetProgram of Form dockSettings"
+ 
+End Function

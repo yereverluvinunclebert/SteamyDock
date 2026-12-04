@@ -437,7 +437,7 @@ Public Sub checkLicenceState()
     Dim slicence As String: slicence = "0"
 
     On Error GoTo checkLicenceState_Error
-    If debugFlg = 1 Then debugLog "%" & " sub checkLicenceState"
+    If debugflg = 1 Then debugLog "%" & " sub checkLicenceState"
 
     'docksettingsfile = App.Path & "\settings.ini"
     ' read the tool's own settings file (
@@ -626,7 +626,7 @@ Public Sub testWindowsVersion(ByRef classicThemeCapable As Boolean)
     
     ' ******  The IDE runs in compatibility mode so it will report the wrong version and thence the incorrect working folder
     
-    If debugFlg = 1 Then debugLog "%" & " sub classicThemeCapable"
+    If debugflg = 1 Then debugLog "%" & " sub classicThemeCapable"
 
     'Get the value of "ProgramFiles", or "ProgramFilesDir"
     
@@ -1459,7 +1459,7 @@ Public Sub checkRocketdockInstallation()
     
     ' check where rocketdock is installed
     On Error GoTo checkRocketdockInstallation_Error
-    If debugFlg = 1 Then debugLog "% sub checkRocketdockInstallation"
+    If debugflg = 1 Then debugLog "% sub checkRocketdockInstallation"
 
     RD86installed = driveCheck("Program Files (x86)\Rocketdock", "RocketDock.exe")
     RDinstalled = driveCheck("Program Files\Rocketdock", "RocketDock.exe")
@@ -1591,7 +1591,7 @@ Public Sub getAllDriveNames(sDriveStrings As String)
     
     On Error GoTo getAllDriveNames_Error
     
-    If debugFlg = 1 Then debugLog "% sub sDriveStrings"
+    If debugflg = 1 Then debugLog "% sub sDriveStrings"
 
     For Each vDrive In GetDrives(sDriveStrings) ' getdrives is a collection of drive name strings C:\, D:\ &c
         sDeviceName = GetNtDeviceNameForDrive(vDrive) ' \Device\HarddiskVolume1 are the default naming conventions for Windows drives
@@ -1905,7 +1905,7 @@ Public Sub checkSteamyDockInstallation()
     ' check where SteamyDock is installed
     On Error GoTo checkSteamyDockInstallation_Error
     
-    If debugFlg = 1 Then debugLog "% sub checkSteamyDockInstallation"
+    If debugflg = 1 Then debugLog "% sub checkSteamyDockInstallation"
 
     SD86installed = driveCheck("Program Files (x86)\SteamyDock", "steamyDock.exe")
     SDinstalled = driveCheck("Program Files\SteamyDock", "steamyDock.exe")
@@ -1962,7 +1962,7 @@ Public Sub locateDockSettingsFiles()
     Dim s As String: s = 0
         
     On Error GoTo locateDockSettingsFiles_Error
-    If debugFlg = 1 Then debugLog "% sub locateDockSettingsFiles"
+    If debugflg = 1 Then debugLog "% sub locateDockSettingsFiles"
     
     ' dock Settings main docksettings.ini
     dockSettingsDir = SpecialFolder(SpecialFolder_AppData) & "\steamyDock" ' just for this user alone
@@ -2503,7 +2503,7 @@ End Function
 '
 Public Sub getFileNameAndTitle(ByRef retFileName As String, ByRef retfileTitle As String)
    On Error GoTo getFileNameAndTitle_Error
-   If debugFlg = 1 Then debugLog "%getFileNameAndTitle"
+   If debugflg = 1 Then debugLog "%getFileNameAndTitle"
 
   If GetOpenFileName(x_OpenFilename) <> 0 Then
     If x_OpenFilename.lpstrFile = "*.*" Then
@@ -2525,105 +2525,6 @@ getFileNameAndTitle_Error:
     MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure getFileNameAndTitle of Form dockSettings"
 End Sub
 '---------------------------------------------------------------------------------------
-' Procedure : addTargetProgram
-' Author    : beededea
-' Date      : 30/05/2019
-' Purpose   : open a dialogbox to select a file as the target, normally a binary
-'---------------------------------------------------------------------------------------
-'
-Public Function addTargetProgram(ByVal targetText As String) As String
-    Dim iconPath As String: iconPath = vbNullString
-    Dim dllPath As String: dllPath = vbNullString
-    Dim dialogInitDir As String: dialogInitDir = vbNullString
-    Dim retFileName As String: retFileName = vbNullString
-    Dim retfileTitle As String: retfileTitle = vbNullString
-    Dim sDockletFile As String
-    ' Dim stringKeyValue As String
-    
-    ' stringKeyValue =  CStr(selectedIconIndex)
-        
-    Const x_MaxBuffer = 256
-    
-    'On Error GoTo addTargetProgram_Error
-    If debugFlg = 1 Then debugLog "%" & "addTargetProgram"
-    
-    'On Error GoTo l_err1
-    'savLblTarget = txtTarget.Text
-    
-    'On Error Resume Next
-    
-    sDockletFile = sDockIcons(selectedIconIndex).DockletFile
-    
-    ' set the default folder to the existing reference
-    If Not targetText = vbNullString Then
-        If fFExists(targetText) Then
-            ' extract the folder name from the string
-            iconPath = getFolderNameFromPath(targetText)
-            ' set the default folder to the existing reference
-            dialogInitDir = iconPath 'start dir, might be "C:\" or so also
-        ElseIf fDirExists(targetText) Then ' this caters for the entry being just a folder name
-            ' set the default folder to the existing reference
-            dialogInitDir = targetText 'start dir, might be "C:\" or so also
-        Else
-            If defaultDock = 0 Then ' ' .19 DAEB 01/03/2021 rDIConConfigForm.frm Separated the Rocketdock/Steamydock specific actions
-                dialogInitDir = rdAppPath 'start dir, might be "C:\" or so also
-            Else
-                dialogInitDir = sdAppPath 'start dir, might be "C:\" or so also
-            End If
-        End If
-    Else
-    ' .85 DAEB 06/06/2022 rDIConConfig.frm  Second app button should open in the program files folder
-    If fDirExists("c:\program files") Then
-            dialogInitDir = "c:\program files"
-        End If
-    End If
-    
-    If Not sDockletFile = "0" Then
-        If fFExists(sDockletFile) Then
-            ' extract the folder name from the string
-            dllPath = getFolderNameFromPath(sDockletFile)
-            ' set the default folder to the existing reference
-            dialogInitDir = dllPath 'start dir, might be "C:\" or so also
-        ElseIf fDirExists(sDockletFile) Then ' this caters for the entry being just a folder name
-            ' set the default folder to the existing reference
-            dialogInitDir = sDockletFile 'start dir, might be "C:\" or so also
-        Else
-            If defaultDock = 0 Then ' .14 DAEB 27/02/2021 rdIConConfigForm.frm Added default dock check to ensure it works without RD installed
-                dialogInitDir = rdAppPath & "\docklets"  'start dir, might be "C:\" or so also
-            Else
-                dialogInitDir = sdAppPath & "\docklets"  'start dir, might be "C:\" or so also
-            End If
-        End If
-    End If
-    
-  With x_OpenFilename
-'    .hwndOwner = Me.hWnd
-    .hInstance = App.hInstance
-    .lpstrTitle = "Select a File Target for this icon to call"
-    .lpstrInitialDir = dialogInitDir
-    
-    .lpstrFilter = "Text Files" & vbNullChar & "*.txt" & vbNullChar & "All Files" & vbNullChar & "*.*" & vbNullChar & vbNullChar
-    .nFilterIndex = 2
-    
-    .lpstrFile = String$(x_MaxBuffer, 0)
-    .nMaxFile = x_MaxBuffer - 1
-    .lpstrFileTitle = .lpstrFile
-    .nMaxFileTitle = x_MaxBuffer - 1
-    .lStructSize = Len(x_OpenFilename)
-  End With
 
-  Call getFileNameAndTitle(retFileName, retfileTitle) ' retfile will be buffered to 256 bytes
-
-  addTargetProgram = retFileName
-
-   On Error GoTo 0
-   
-   Exit Function
-
-addTargetProgram_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure addTargetProgram of Form dockSettings"
- 
-End Function
 
 

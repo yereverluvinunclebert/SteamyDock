@@ -163,7 +163,7 @@ Const SMTO_ABORTIFHUNG = &H2
 Public gblRegistrySempahoreRaised As String
 'Private Declare Function TerminateProcess Lib "kernel32.dll" (ByVal ApphProcess As Long, ByVal uExitCode As Long) As Long
 
-'Private Declare Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As Long
+Private Declare Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As Long
 'Private Declare Function OpenProcess Lib "kernel32.dll" (ByVal dwDesiredAccess As Long, ByVal blnheritHandle As Long, ByVal dwAppProcessId As Long) As Long
 'Private Declare Function CloseHandle Lib "kernel32.dll" (ByVal hObject As Long) As Long
 Private Declare Function GetWindowThreadProcessId Lib "user32" (ByVal hWnd As Long, lpdwProcessId As Long) As Long
@@ -440,7 +440,7 @@ Public Sub validateIcons()
     If Val(rDIconOpacity) < 50 Or Val(rDIconOpacity) > 100 Then rDIconOpacity = "100" 'fully opaque
     If Val(rDZoomOpaque) <= 0 Or Val(rDZoomOpaque) > 1 Then rDZoomOpaque = "1" 'zooms opaque
     If Val(rDIconMin) < 12 Or Val(rDIconMin) > 128 Then rDIconMin = "12" 'small
-    If Val(rDHoverFX) <= 0 Or Val(rDHoverFX) > 4 Then rDHoverFX = "1" 'bounce ' .14 DAEB 29/04/2021 docksettings Set the default zoom types available to the type of dock selected
+    If Val(rDHoverFX) < 0 Or Val(rDHoverFX) > 4 Then rDHoverFX = "1" 'bounce ' .14 DAEB 29/04/2021 docksettings Set the default zoom types available to the type of dock selected
 
     If Val(rdIconMax) < 1 Or Val(rdIconMax) > 256 Then rdIconMax = "256" 'largest size
     'MsgBox "icnomax = " & rdIconMax
@@ -772,51 +772,51 @@ End Sub
 
 
 
-
-'---------------------------------------------------------------------------------------
-' Procedure : readRegistryIcons
-' Author    : beededea
-' Date      : 17/06/2020
-' Purpose   :
-'---------------------------------------------------------------------------------------
 '
-Public Sub readRegistryIcons()
-
-    ' read the icon configuration settings from the registry
-
-
-   'icon items
-
-'   IconQuality ' Icon Quality
-'   IconOpacity ' Icon Opacity
-'   ZoomOpaque  ' Zoom Opaque
-'   IconMin     ' Size
-'   HoverFX     ' Hover Effect
-'   IconMax     ' Zoom
-'   ZoomWidth   ' Zoom Width
-'   ZoomTicks   ' Duration
-
-   On Error GoTo readRegistryIcons_Error
-
-    rDIconQuality = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconQuality")
-    rDIconOpacity = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconOpacity")
-    rDZoomOpaque = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomOpaque")
-    rDIconMin = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconMin")
-    rDHoverFX = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "HoverFX")
-    rdIconMax = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconMax")
-    rDZoomWidth = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomWidth")
-    rDZoomTicks = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomTicks")
-
-    Call validateIcons
-
-   On Error GoTo 0
-   Exit Sub
-
-readRegistryIcons_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure readRegistryIcons of Module common2"
-
-End Sub
+''---------------------------------------------------------------------------------------
+'' Procedure : readRegistryIcons
+'' Author    : beededea
+'' Date      : 17/06/2020
+'' Purpose   :
+''---------------------------------------------------------------------------------------
+''
+'Public Sub readRegistryIcons()
+'
+'    ' read the icon configuration settings from the registry
+'
+'
+'   'icon items
+'
+''   IconQuality ' Icon Quality
+''   IconOpacity ' Icon Opacity
+''   ZoomOpaque  ' Zoom Opaque
+''   IconMin     ' Size
+''   HoverFX     ' Hover Effect
+''   IconMax     ' Zoom
+''   ZoomWidth   ' Zoom Width
+''   ZoomTicks   ' Duration
+'
+'   On Error GoTo readRegistryIcons_Error
+'
+'    rDIconQuality = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconQuality")
+'    rDIconOpacity = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconOpacity")
+'    rDZoomOpaque = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomOpaque")
+'    rDIconMin = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconMin")
+'    rDHoverFX = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "HoverFX")
+'    rdIconMax = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "IconMax")
+'    rDZoomWidth = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomWidth")
+'    rDZoomTicks = getstring(HKEY_CURRENT_USER, "Software\RocketDock\", "ZoomTicks")
+'
+'    Call validateIcons
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'readRegistryIcons_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure readRegistryIcons of Module common2"
+'
+'End Sub
 
 
 '---------------------------------------------------------------------------------------
@@ -877,34 +877,34 @@ End Sub
 '---------------------------------------------------------------------------------------
 '
 Public Sub readRegistry()
-    Dim useloop As Integer: useloop = 0
-
-   On Error GoTo readRegistry_Error
-   'If debugflg = 1 Then debugLog "%readRegistry"
-
-     
-     rDOptionsTabIndex = getstring(HKEY_CURRENT_USER, "Software\RocketDock", "OptionsTabIndex")
-         
-    ' get items from the registry that are required to 'default' the dock but aren't controlled by the dock settings utility
-    rdIconCount = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "Count")
-    
-    rDVersion = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "Version")
-    rDCustomIconFolder = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "CustomIconFolder")
-    rDHotKeyToggle = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "HotKeyToggle")
-         
-     ' get the relevant entries from the registry
-     readRegistryGeneral
-     readRegistryIcons
-     readRegistryBehaviour
-     readRegistryStyle
-     readRegistryPosition
-
-   On Error GoTo 0
-   Exit Sub
-
-readRegistry_Error:
-
-    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure readRegistry of Module common2"
+'    Dim useloop As Integer: useloop = 0
+'
+'   On Error GoTo readRegistry_Error
+'   'If debugflg = 1 Then debugLog "%readRegistry"
+'
+'
+'     rDOptionsTabIndex = getstring(HKEY_CURRENT_USER, "Software\RocketDock", "OptionsTabIndex")
+'
+'    ' get items from the registry that are required to 'default' the dock but aren't controlled by the dock settings utility
+'    rdIconCount = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "Count")
+'
+'    rDVersion = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "Version")
+'    rDCustomIconFolder = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "CustomIconFolder")
+'    rDHotKeyToggle = getstring(HKEY_CURRENT_USER, "Software\RocketDock\Icons", "HotKeyToggle")
+'
+'     ' get the relevant entries from the registry
+'     readRegistryGeneral
+'     readRegistryIcons
+'     readRegistryBehaviour
+'     readRegistryStyle
+'     readRegistryPosition
+'
+'   On Error GoTo 0
+'   Exit Sub
+'
+'readRegistry_Error:
+'
+'    MsgBox "Error " & Err.Number & " (" & Err.Description & ") in procedure readRegistry of Module common2"
          
 End Sub
 

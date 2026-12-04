@@ -1900,7 +1900,7 @@ Public Sub fMouseUp(Button As Integer)
                     Call deleteThisIcon
                                     
                 Else
-                    If Val(rDHoverFX) = 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
+                    If Val(rDHoverFX) <= 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
                 End If
 
                 ' we use the existing "add an icon" or icon deletion code to move the icon collection to a new temporary dock and write the new details there and then back again to the icon collection
@@ -2371,7 +2371,7 @@ Private Sub initiatedExplorerTimer_Timer()
             End If
             bDrawn = False
             If smallDockBeenDrawn = True Then
-                If Val(rDHoverFX) = 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
+                If Val(rDHoverFX) <= 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
             End If
         End If
     Next useloop
@@ -2436,7 +2436,7 @@ Private Sub initiatedProcessTimer_Timer()
             End If
             bDrawn = False
             If smallDockBeenDrawn = True Then
-                If Val(rDHoverFX) = 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
+                If Val(rDHoverFX) <= 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
             End If
         End If
     Next useloop
@@ -2797,7 +2797,7 @@ Private Sub stopBounceAnimation()
 
         If animatedIconsRaised = False Then
             If smallDockBeenDrawn = False Then ' only draws the dock when it has not yet been drawn
-                If Val(rDHoverFX) = 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
+                If Val(rDHoverFX) <= 1 Then Call selectBubbleType(3) ' select drawSmallStaticIcons redraw the icons if dragged to the same position
             End If
             If animateTimer.Enabled = True Then
                 
@@ -2932,7 +2932,7 @@ Private Sub animateTimer_Timer()
     ' when the icons have been ordered correctly then sequentialBubbleAnimation provides the animation from that point on.
         
     If dockJustEntered = True Then
-        If Val(rDHoverFX) = 1 Then Call selectBubbleType(2) ' select drawDockByCursorEntryPosition - finds horizontal start point for the dock and place icons accordingly
+        If Val(rDHoverFX) <= 1 Then Call selectBubbleType(2) ' select drawDockByCursorEntryPosition - finds horizontal start point for the dock and place icons accordingly
         ' .59 DAEB 26/04/2021 frmMain.frm changed to use pixels alone, removed all unnecesary twip conversion
         saveStartLeftPxls = iconStoreLeftPixels(0) ' we now have the dock start position for sequentialBubbleAnimation to do its stuff
         dockJustEntered = False
@@ -2946,6 +2946,7 @@ Private Sub animateTimer_Timer()
         ' 27/10/2020 .04 DAEB alternative animations to zoom: Bubble enabled as options STARTS
         If Val(rDHoverFX) = 0 Then
             ' the none choice, simply bounces the small icon without growing it at all
+            Call selectBubbleType(0) ' select the sequential Bubble type Animation
         ElseIf Val(rDHoverFX) = 1 Then
             Call selectBubbleType(1) ' select the sequential Bubble type Animation
         ElseIf Val(rDHoverFX) = 2 Then
@@ -7741,9 +7742,10 @@ Private Sub selectBubbleType(ByVal animationType As Integer)
     On Error GoTo selectBubbleType_Error
 
     Select Case animationType
-        Case 1
-            'Call sequentialBubbleAnimation ' the main animation no longer used
+        Case 0
             Call updateDisplayFromIconCollection ' the new animation
+        Case 1
+            Call sequentialBubbleAnimation ' the main animation no longer used
         Case 2
             Call drawDockByCursorEntryPosition ' only when dockJustEntered = True
         Case 3
