@@ -557,28 +557,31 @@ End Sub
 ' Purpose   :
 '---------------------------------------------------------------------------------------
 ' hKey required As LongPtr, phkResult required As LongPtr
-Public Function getstring(ByRef hKey As Long, ByRef strPath As String, ByRef strvalue As String) As String
+Public Function getstring(ByVal hKey As Long, ByVal strPath As String, ByVal strvalue As String) As String
 
-    Dim keyhand As Long: keyhand = 0 ' required As LongPtr
-    Dim lResult As Long: lResult = 0
-    Dim strBuf As String: strBuf = vbNullString
-    Dim lDataBufSize As Long: lDataBufSize = 0
-    Dim intZeroPos As Integer: intZeroPos = 0
-    Dim rvar As Integer: rvar = 0
-
-    Dim lValueType As Variant ' cannot initialise
-
+    Dim keyhand As Long
+    Dim lResult As Long
+    Dim strBuf As String
+    Dim lDataBufSize As Long
+    Dim intZeroPos As Integer
+    Dim unusedReturnValue As Long
+    Dim lValueType As Long
+    Dim ERROR_SUCCESS As Long
+    
     On Error GoTo getstring_Error
 
     ' hKey  required As LongPtr, keyhand  required As LongPtr
-    rvar = RegOpenKey(hKey, strPath, keyhand)
+    unusedReturnValue = RegOpenKey(hKey, strPath, keyhand)
+    
     ' keyhand  required As LongPtr, 3rd value 0& phkResult required As LongPtr
     lResult = RegQueryValueEx(keyhand, strvalue, 0&, lValueType, ByVal 0&, lDataBufSize)
+    
     If lValueType = REG_SZ Then
         strBuf = String$(lDataBufSize, " ")
         ' keyhand  required As LongPtr, 3rd value 0& phkResult required As LongPtr
         lResult = RegQueryValueEx(keyhand, strvalue, 0&, 0&, ByVal strBuf, lDataBufSize)
-        Dim ERROR_SUCCESS As Variant
+        lResult = RegQueryValueEx(keyhand, strvalue, 0&, 0&, ByVal strBuf, lDataBufSize)
+
         If lResult = ERROR_SUCCESS Then
             intZeroPos = InStr(strBuf, Chr$(0))
             If intZeroPos > 0 Then
